@@ -22,6 +22,8 @@ La interfaz usa Firebase Authentication para:
 - recuperación de contraseña por correo;
 - verificación en dos pasos por SMS, tanto para activarla desde el perfil como para completar el inicio de sesión.
 
+Después del primer acceso, la persona completa un perfil inicial con sus temas de interés y la etapa de desarrollo de la niña, niño o adolescente que acompaña. Esos temas pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel.
+
 Para que el segundo factor funcione en producción, hay que habilitar **SMS Multi-factor Authentication** en Firebase Authentication y actualizar el proyecto a Identity Platform, tal como indica la consola. También deben mantenerse autorizados `localhost` y `ninossinbarreras.vercel.app`.
 
 ## Cómo probarlo localmente

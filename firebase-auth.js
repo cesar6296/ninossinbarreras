@@ -38,9 +38,57 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 const modal = document.querySelector('#modal-backdrop');
 const securityBackdrop = document.querySelector('#security-backdrop');
 const securityContent = document.querySelector('#security-content');
+const onboardingBackdrop = document.querySelector('#onboarding-backdrop');
+const onboardingTopics = document.querySelector('#onboarding-topics');
 let pendingVerification = false;
 let recaptchaVerifier = null;
 let mfaState = null;
+
+const interestTopics = [
+  { id: 'emociones', label: 'Manejo de emociones', description: 'Identificar y regular lo que siente', tone: 'teal' },
+  { id: 'crianza', label: 'Crianza respetuosa', description: 'Acompañar con límites y empatía', tone: 'orange' },
+  { id: 'comunicacion', label: 'Comunicación familiar', description: 'Escuchar, hablar y conectar mejor', tone: 'violet' },
+  { id: 'rutinas', label: 'Rutinas y hábitos', description: 'Crear acuerdos para el día a día', tone: 'teal' },
+  { id: 'neurodiversidad', label: 'Neurodiversidad e inclusión', description: 'Apoyos para aprender y participar', tone: 'violet' },
+  { id: 'escuela', label: 'Escuela y aprendizaje', description: 'Colaborar con docentes y entorno', tone: 'orange' },
+  { id: 'maltrato', label: 'Seguridad emocional y posible maltrato', description: 'Orientación para buscar apoyo profesional', tone: 'sensitive', sensitive: true },
+  { id: 'cuidado', label: 'Bienestar de quien cuida', description: 'Cuidarte también forma parte del proceso', tone: 'teal' }
+];
+
+const recommendations = {
+  emociones: [
+    { tag: 'EJERCICIO GUIADO', title: 'Semáforo de emociones', description: 'Una actividad breve para ayudar a nombrar lo que siente y pensar en un siguiente paso.' },
+    { tag: 'PARA CONVERSAR', title: 'Preguntas que abren espacio', description: 'Ideas sencillas para escuchar sin interrumpir ni minimizar las emociones.' }
+  ],
+  crianza: [
+    { tag: 'CRIANZA', title: 'Límites que cuidan', description: 'Pautas para construir acuerdos claros con firmeza, respeto y afecto.' },
+    { tag: 'ACTIVIDAD FAMILIAR', title: 'Acuerdos de nuestra casa', description: 'Una dinámica para definir reglas que todas las personas puedan comprender.' }
+  ],
+  comunicacion: [
+    { tag: 'COMUNICACIÓN', title: 'Escuchar con atención', description: 'Una práctica para validar lo que siente y responder con calma.' },
+    { tag: 'EJERCICIO GUIADO', title: 'Tiempo especial de conexión', description: 'Una propuesta corta para recuperar momentos de cercanía en familia.' }
+  ],
+  rutinas: [
+    { tag: 'RUTINAS', title: 'Mi rutina visual', description: 'Una guía para organizar pasos y anticipar cambios durante el día.' },
+    { tag: 'HÁBITOS', title: 'Pequeños acuerdos, grandes avances', description: 'Ideas para acompañar hábitos sin convertirlos en una lucha diaria.' }
+  ],
+  neurodiversidad: [
+    { tag: 'INCLUSIÓN', title: 'Apoyos para participar', description: 'Puntos de partida para adaptar el entorno y reconocer distintas formas de aprender.' },
+    { tag: 'FAMILIAS', title: 'Preguntas para una consulta', description: 'Una lista para preparar conversaciones con profesionales y docentes.' }
+  ],
+  escuela: [
+    { tag: 'ESCUELA', title: 'Conversar con el equipo educativo', description: 'Cómo preparar una reunión centrada en apoyos, fortalezas y acuerdos.' },
+    { tag: 'INCLUSIÓN', title: 'Un entorno que acompaña', description: 'Ideas generales para promover participación y accesibilidad.' }
+  ],
+  maltrato: [
+    { tag: 'ORIENTACIÓN Y SEGURIDAD', title: 'Reconocer señales de maltrato psicológico', description: 'Información general para observar cambios, registrar preocupaciones y buscar ayuda profesional.', sensitive: true },
+    { tag: 'RED DE APOYO', title: 'Armar un plan para pedir ayuda', description: 'Pasos para identificar personas de confianza y servicios de apoyo. Si existe peligro inmediato, busca ayuda de emergencia local.', sensitive: true }
+  ],
+  cuidado: [
+    { tag: 'BIENESTAR FAMILIAR', title: 'Pausa para quien cuida', description: 'Un ejercicio breve para reconocer tus propias necesidades sin culpa.' },
+    { tag: 'REDES DE APOYO', title: 'No tienes que hacerlo todo sola', description: 'Ideas para pedir apoyo concreto a familiares, amistades o profesionales.' }
+  ]
+};
 
 function notify(message) {
   if (typeof window.toast === 'function') window.toast(message);
@@ -120,6 +168,9 @@ function profileFromUser(user) {
     role: saved.role || 'familia',
     city: saved.city || '',
     interest: saved.interest || '',
+    preferences: Array.isArray(saved.preferences) ? saved.preferences : [],
+    childStage: saved.childStage || '',
+    onboardingComplete: Boolean(saved.onboardingComplete),
     firebaseUser: user
   };
 }
@@ -153,8 +204,121 @@ function saveProfileForUser(user, profile) {
   localStorage.setItem(`nsb-profile-${user.uid}`, JSON.stringify({
     role: profile.role || 'familia',
     city: profile.city || '',
-    interest: profile.interest || ''
+    interest: profile.interest || '',
+    preferences: Array.isArray(profile.preferences) ? profile.preferences : [],
+    childStage: profile.childStage || '',
+    onboardingComplete: Boolean(profile.onboardingComplete)
   }));
+}
+
+function escapeUi(value = '') {
+  return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+}
+
+function topicOptionsMarkup(selected = [], prefix = 'topic') {
+  return interestTopics.map((topic) => `
+    <div class="topic-option ${topic.sensitive ? 'is-sensitive' : ''}">
+      <input id="${prefix}-${topic.id}" type="checkbox" name="preferences" value="${topic.id}" ${selected.includes(topic.id) ? 'checked' : ''}>
+      <label for="${prefix}-${topic.id}"><span><b>${topic.label}</b><small>${topic.description}</small></span></label>
+    </div>
+  `).join('');
+}
+
+function openOnboarding(user) {
+  if (!onboardingBackdrop || !onboardingTopics || !user) return;
+  const profile = profileFromUser(user);
+  onboardingTopics.innerHTML = topicOptionsMarkup(profile.preferences, 'onboarding-topic');
+  const stage = document.querySelector('#onboarding-form select[name="childStage"]');
+  if (stage) stage.value = profile.childStage || '';
+  onboardingBackdrop.hidden = false;
+}
+
+function closeOnboarding() {
+  if (onboardingBackdrop) onboardingBackdrop.hidden = true;
+}
+
+async function completeOnboarding(event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const user = auth.currentUser;
+  if (!user) return closeOnboarding();
+  const form = event.currentTarget;
+  const preferences = [...form.querySelectorAll('input[name="preferences"]:checked')].map((input) => input.value);
+  if (preferences.length > 4) return notify('Elige hasta cuatro temas para comenzar.');
+  const profile = profileFromUser(user);
+  profile.preferences = preferences;
+  profile.childStage = String(new FormData(form).get('childStage') || '');
+  profile.onboardingComplete = true;
+  saveProfileForUser(user, profile);
+  closeOnboarding();
+  window.__setNsbUser(profileFromUser(user));
+  notify(preferences.length ? 'Tu espacio quedó personalizado.' : 'Puedes elegir tus temas más adelante desde Mi perfil.');
+}
+
+function skipOnboarding() {
+  const user = auth.currentUser;
+  if (!user) return closeOnboarding();
+  const profile = profileFromUser(user);
+  profile.onboardingComplete = true;
+  saveProfileForUser(user, profile);
+  closeOnboarding();
+  notify('Puedes personalizar tus temas cuando quieras desde Mi perfil.');
+}
+
+function renderProfileTopics() {
+  const form = document.querySelector('#profile-form');
+  const user = auth.currentUser;
+  if (!form || !user || form.querySelector('.profile-topics')) return;
+  const profile = profileFromUser(user);
+  const fieldset = document.createElement('fieldset');
+  fieldset.className = 'profile-topics';
+  fieldset.innerHTML = `<legend>Temas que te interesan</legend><p class="field-help">Puedes cambiar tus preferencias cuando quieras. Elige hasta cuatro.</p><div class="topic-options">${topicOptionsMarkup(profile.preferences, 'profile-topic')}</div>`;
+  const interestField = form.querySelector('label.wide');
+  if (interestField) form.insertBefore(fieldset, interestField);
+  else form.appendChild(fieldset);
+}
+
+function renderPersonalizedPanel() {
+  const overview = document.querySelector('#page-overview');
+  const user = auth.currentUser;
+  if (!overview || !user) return;
+  document.querySelector('#personalized-section')?.remove();
+  const profile = profileFromUser(user);
+  const selectedTopics = interestTopics.filter((topic) => profile.preferences.includes(topic.id));
+  const items = selectedTopics.flatMap((topic) => (recommendations[topic.id] || []).map((item) => ({ ...item, sensitive: item.sensitive || topic.sensitive })));
+  const pills = selectedTopics.map((topic) => `<span class="topic-pill ${topic.sensitive ? 'sensitive' : ''}">${topic.label}</span>`).join('');
+  const cards = items.length ? items.slice(0, 6).map((item) => `<article class="recommendation-card ${item.sensitive ? 'sensitive' : ''}"><span class="tag">${item.tag}</span><h4>${item.title}</h4><p>${item.description}</p><button class="resource-action" type="button" data-action="resource-info" data-title="${escapeUi(item.title)}">Ver orientación →</button></article>`).join('') : `<div class="recommendation-empty"><p>Aún no has elegido temas. Personaliza tu espacio para recibir recomendaciones más útiles.</p><button class="btn btn-outline" type="button" data-action="open-onboarding">Elegir mis temas</button></div>`;
+  const section = document.createElement('section');
+  section.id = 'personalized-section';
+  section.className = 'dash-section personalized-section';
+  section.innerHTML = `<div class="personalized-head"><div><span class="portal-eyebrow">RECOMENDADO PARA TI</span><h3>${selectedTopics.length ? 'Materiales para tus temas' : 'Haz tu espacio más útil'}</h3><p style="font-size:11px;color:var(--muted);margin:0">${selectedTopics.length ? 'Seleccionamos estas ideas con base en lo que quieres acompañar.' : 'Tus elecciones nos ayudan a mostrar ejercicios y orientación más relevantes.'}</p></div><div class="topic-pills">${pills}</div></div><div class="resource-grid recommendation-grid">${cards}</div>`;
+  const sections = overview.querySelectorAll('.dash-section');
+  overview.insertBefore(section, sections[sections.length - 1] || null);
+}
+
+async function handleProfileSave(event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const user = auth.currentUser;
+  if (!user) return;
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const profile = profileFromUser(user);
+  const name = String(data.get('name') || '').trim();
+  profile.name = name || profile.name;
+  profile.role = String(data.get('role') || profile.role);
+  profile.city = String(data.get('city') || '').trim();
+  profile.interest = String(data.get('interest') || '').trim();
+  profile.preferences = [...form.querySelectorAll('input[name="preferences"]:checked')].map((input) => input.value);
+  profile.onboardingComplete = true;
+  try {
+    if (name && name !== user.displayName) await updateProfile(user, { displayName: name });
+    saveProfileForUser(user, profile);
+    window.__setNsbUser(profileFromUser(user));
+    notify('Perfil y temas actualizados.');
+  } catch (error) {
+    notify(firebaseMessage(error));
+  }
 }
 
 function renderEnrollmentStart() {
@@ -359,6 +523,8 @@ document.addEventListener('submit', (event) => {
   if (event.target.id === 'register-form') return handleRegister(event);
   if (event.target.id === 'mfa-enroll-form') return handleEnrollmentSubmit(event);
   if (event.target.id === 'mfa-code-form') return handleMfaCodeSubmit(event);
+  if (event.target.id === 'onboarding-form') return completeOnboarding(event);
+  if (event.target.id === 'profile-form') return handleProfileSave(event);
 }, true);
 
 document.addEventListener('click', (event) => {
@@ -384,6 +550,16 @@ document.addEventListener('click', (event) => {
     event.stopImmediatePropagation();
     return closeSecurityModal();
   }
+  if (action === 'open-onboarding') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return openOnboarding(auth.currentUser);
+  }
+  if (action === 'skip-onboarding') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return skipOnboarding();
+  }
   if (action === 'logout') {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -391,10 +567,16 @@ document.addEventListener('click', (event) => {
   }
 }, true);
 
-window.addEventListener('nsb:dashboard', renderSecurityCard);
+window.addEventListener('nsb:dashboard', () => {
+  renderSecurityCard();
+  renderProfileTopics();
+  renderPersonalizedPanel();
+  if (auth.currentUser && !profileFromUser(auth.currentUser).onboardingComplete) openOnboarding(auth.currentUser);
+});
 
 onAuthStateChanged(auth, (user) => {
   if (!user) {
+    closeOnboarding();
     if (!pendingVerification) window.__setNsbUser(null);
     return;
   }

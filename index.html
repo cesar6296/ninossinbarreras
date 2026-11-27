@@ -16,16 +16,16 @@
 <body>
   <div class="site-shell">
     <header class="public-header" id="public-header">
-      <a class="brand" href="#inicio" aria-label="Niños Sin Barreras, inicio">
+      <a class="brand" href="/" aria-label="Niños Sin Barreras, inicio">
         <img class="brand-bridge" src="assets/puente.png" alt="">
         <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
       </a>
       <nav class="public-nav" aria-label="Navegación principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#secciones">Explorar</a>
-        <a href="#contenido">Recursos</a>
-        <a href="#proyecto">El proyecto</a>
-        <a href="#participa">Comunidad</a>
+        <a href="/">Inicio</a>
+        <a href="/secciones">Explorar</a>
+        <a href="/recursos">Recursos</a>
+        <a href="/proyecto">El proyecto</a>
+        <a href="/participa">Comunidad</a>
       </nav>
       <div class="header-actions">
         <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
@@ -38,12 +38,12 @@
 
     <footer class="public-footer" id="public-footer">
       <div class="footer-main">
-        <a class="brand brand-light" href="#inicio">
+        <a class="brand brand-light" href="/">
           <img class="brand-bridge" src="assets/puente.png" alt="">
           <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
         </a>
         <p>Un espacio para acompañar a las familias, compartir conocimiento y acercar oportunidades.</p>
-        <div class="footer-links"><a href="#proyecto">El proyecto</a><a href="#participa">Alianzas</a><button data-action="open-login">Acceso a la comunidad</button></div>
+        <div class="footer-links"><a href="/proyecto">El proyecto</a><a href="/participa">Alianzas</a><button data-action="open-login">Acceso a la comunidad</button></div>
       </div>
       <div class="footer-bottom"><span>© 2026 Niños Sin Barrera · Proyecto en desarrollo</span><span>La información de la plataforma no sustituye la valoración de profesionales.</span></div>
     </footer>
@@ -67,7 +67,7 @@
         <div class="auth-mobile-brand"><img src="assets/puente.png" alt=""><b>Niños Sin Barreras</b></div>
         <div class="auth-heading"><span class="eyebrow" id="auth-eyebrow">BIENVENIDO/A A LA COMUNIDAD</span><h1 id="auth-title">Qué gusto tenerte aquí</h1><p id="auth-description">Inicia sesión para continuar con tu comunidad.</p></div>
         <div class="auth-tabs" role="tablist" aria-label="Acceso"><button class="auth-tab active" data-action="auth-tab" data-tab="login" role="tab" aria-selected="true">Iniciar sesión</button><button class="auth-tab" data-action="auth-tab" data-tab="register" role="tab" aria-selected="false">Crear cuenta</button></div>
-        <button class="btn btn-google btn-full" type="button" data-action="google-login"><span class="google-mark" aria-hidden="true">G</span> Continuar con Google</button>
+        <button class="btn btn-google btn-full" type="button" data-action="google-login"><svg class="google-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.22-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.42z"/><path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.45-2.36l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.69-1.72-5.46-4.02H3.29v2.53A9.75 9.75 0 0 0 12 21.75z"/><path fill="#FBBC05" d="M6.54 13.84A5.86 5.86 0 0 1 6.23 12c0-.64.11-1.26.31-1.84V7.63H3.29A9.75 9.75 0 0 0 2.25 12c0 1.57.38 3.05 1.04 4.37l3.25-2.53z"/><path fill="#EA4335" d="M12 6.14c1.43 0 2.72.49 3.73 1.45l2.8-2.8C16.83 3.24 14.63 2.25 12 2.25a9.75 9.75 0 0 0-8.71 5.38l3.25 2.53C7.31 7.86 9.46 6.14 12 6.14z"/></svg> Continuar con Google</button>
         <div class="auth-divider"><span>o usa tu correo</span></div>
         <form id="login-form" class="auth-form">
           <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
@@ -96,8 +96,22 @@
     </section>
   </div>
 
+  <div class="modal-backdrop" id="onboarding-backdrop" hidden>
+    <section class="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+      <div class="onboarding-topline"><span class="portal-eyebrow">TU ESPACIO PERSONAL</span><span class="onboarding-step">01 / 01</span></div>
+      <div class="onboarding-heading"><h2 id="onboarding-title">Cuéntanos qué necesitas acompañar</h2><p>Así podremos mostrarte materiales y ejercicios más útiles para tu familia. Podrás cambiar tus temas después desde <b>Mi perfil</b>.</p></div>
+      <form id="onboarding-form" class="onboarding-form">
+        <div class="onboarding-field"><label class="field-title">¿Qué temas te interesan?</label><p class="field-help">Elige hasta cuatro para empezar.</p><div id="onboarding-topics" class="topic-options"></div></div>
+        <label class="onboarding-field"><span class="field-title">¿Qué etapa describe mejor a tu niña, niño o adolescente?</span><span class="field-help">Esto nos ayuda a ordenar las recomendaciones.</span><select name="childStage"><option value="">Prefiero no indicarlo</option><option value="primera-infancia">Primera infancia · 0 a 5 años</option><option value="ninez">Niñez · 6 a 11 años</option><option value="adolescencia">Adolescencia · 12 a 17 años</option></select></label>
+        <p class="onboarding-note">Si eliges un tema de seguridad o posible maltrato, te mostraremos orientación para buscar apoyo profesional. Esta plataforma no sustituye una evaluación psicológica.</p>
+        <div class="onboarding-actions"><button class="btn btn-quiet" type="button" data-action="skip-onboarding">Ahora no</button><button class="btn btn-primary" type="submit">Personalizar mi espacio <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script type="module" src="site-pages.js"></script>
   <script type="module" src="firebase-auth.js"></script>
 </body>
 </html>

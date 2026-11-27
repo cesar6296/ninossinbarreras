@@ -21,6 +21,7 @@
     { "source": "/participa", "destination": "/index.html" },
     { "source": "/comunidad", "destination": "/index.html" },
     { "source": "/proyecto", "destination": "/index.html" },
+    { "source": "/contacto", "destination": "/index.html" },
     { "source": "/mi-perfil", "destination": "/index.html" },
     { "source": "/buscar", "destination": "/index.html" },
     { "source": "/privacidad", "destination": "/index.html" },

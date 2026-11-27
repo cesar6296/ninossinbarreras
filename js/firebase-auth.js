@@ -157,7 +157,8 @@ const recommendationRoutes = {
 };
 
 function notify(message) {
-  if (typeof window.toast === 'function') window.toast(message);
+  const translated = window.NSB_I18N?.translate(message) || message;
+  if (typeof window.toast === 'function') window.toast(translated);
   else console.info(message);
 }
 
@@ -184,6 +185,7 @@ function clearRecaptcha() {
 function showSecurity(content) {
   securityContent.innerHTML = content;
   securityBackdrop.hidden = false;
+  window.NSB_I18N?.applyShell();
 }
 
 function firebaseMessage(error) {
@@ -268,6 +270,7 @@ function renderSecurityCard() {
     <div class="security-status ${enabled ? 'is-enabled' : ''}">${enabled ? 'Activa' : 'No configurada'}</div>
     ${enabled ? '' : '<button class="btn btn-primary" type="button" data-action="begin-mfa-enroll">Activar protección</button>'}
   `;
+  window.NSB_I18N?.applyShell();
 }
 
 function renderAccountControls() {
@@ -278,6 +281,7 @@ function renderAccountControls() {
   section.className = 'account-controls';
   section.innerHTML = `<div><span class="portal-eyebrow">TUS DATOS</span><h3>Administrar mi cuenta</h3><p>Descarga una copia de tus preferencias o elimina tu cuenta. La eliminación es permanente.</p></div><div class="account-control-actions"><button class="btn btn-outline" type="button" data-action="export-data">Descargar mis datos</button><button class="btn btn-danger" type="button" data-action="delete-account">Eliminar mi cuenta</button></div>`;
   profilePanel.appendChild(section);
+  window.NSB_I18N?.applyShell();
 }
 
 function exportAccountData() {
@@ -298,7 +302,7 @@ function exportAccountData() {
 async function deleteAccount() {
   const user = auth.currentUser;
   if (!user) return;
-  if (!window.confirm('Esta acción eliminará tu cuenta y tu perfil guardado. ¿Quieres continuar?')) return;
+  if (!window.confirm(window.NSB_I18N?.translate('Esta acción eliminará tu cuenta y tu perfil guardado. ¿Quieres continuar?') || 'Esta acción eliminará tu cuenta y tu perfil guardado. ¿Quieres continuar?')) return;
   try {
     await deleteDoc(doc(db, 'profiles', user.uid));
     localStorage.removeItem(`nsb-profile-${user.uid}`);
@@ -313,11 +317,11 @@ async function createModeratedPost() {
   const user = auth.currentUser;
   if (!user) return openLoginModal();
   if (!user.emailVerified && !isGoogleUser(user)) return notify('Verifica tu correo antes de publicar en la comunidad.');
-  const body = window.prompt('Escribe tu publicación. No incluyas datos personales ni información médica identificable:');
+  const body = window.prompt(window.NSB_I18N?.translate('Escribe tu publicación. No incluyas datos personales ni información médica identificable:') || 'Escribe tu publicación. No incluyas datos personales ni información médica identificable:');
   if (!body || !body.trim()) return;
   try {
     await addDoc(collection(db, 'posts'), { authorUid: user.uid, authorName: user.displayName || user.email?.split('@')[0] || 'Miembro', body: body.trim(), status: 'pending', createdAt: serverTimestamp() });
-    document.querySelector('#forum-list')?.insertAdjacentHTML('afterbegin', `<div class="forum-post is-pending"><strong>${escapeUi(user.displayName || user.email?.split('@')[0] || 'Miembro')}</strong><p>${escapeUi(body.trim())}</p><small>Ahora · En revisión por moderación</small></div>`);
+    document.querySelector('#forum-list')?.insertAdjacentHTML('afterbegin', `<div class="forum-post is-pending"><strong data-user-content>${escapeUi(user.displayName || user.email?.split('@')[0] || 'Miembro')}</strong><p data-user-content>${escapeUi(body.trim())}</p><small>Ahora · En revisión por moderación</small></div>`);
     notify('Tu publicación quedó en revisión antes de hacerse visible.');
   } catch (error) {
     notify(firebaseMessage(error));
@@ -640,7 +644,7 @@ async function handleLogin(event) {
     if (!credential.user.emailVerified) notify('Revisa tu correo para completar la verificación de tu cuenta.');
     pendingVerification = false;
     redirectToProfile = true;
-    window.history.replaceState({}, '', '/mi-perfil');
+    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
     const profile = await loadCloudProfile(credential.user);
     window.__setNsbUser(profile);
     notify('Sesión iniciada correctamente.');
@@ -670,7 +674,7 @@ async function handleRegister(event) {
     await saveProfileForUser(credential.user, { role, onboardingComplete: false });
     pendingVerification = false;
     redirectToProfile = true;
-    window.history.replaceState({}, '', '/mi-perfil');
+    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
     const profile = await loadCloudProfile(credential.user);
     window.__setNsbUser(profile);
     notify('Cuenta creada. Te enviamos un correo para verificarla y proteger mejor tu cuenta.');
@@ -790,7 +794,7 @@ onAuthStateChanged(auth, async (user) => {
   if (pendingVerification) return;
   if (!user.emailVerified && !isGoogleUser(user)) notify('Revisa tu correo para completar la verificación de tu cuenta.');
   if (redirectToProfile) {
-    window.history.replaceState({}, '', '/mi-perfil');
+    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
     redirectToProfile = false;
   }
   const profile = await loadCloudProfile(user);

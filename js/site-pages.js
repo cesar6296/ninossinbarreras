@@ -170,7 +170,6 @@ function pageHero({ crumbs, eyebrow, title, description, count, accent = 'teal' 
 function publicPage(content, title) {
   publicHeader.hidden = false;
   publicFooter.hidden = false;
-  window.__setPublicAuthReminder?.(!window.__nsbCurrentUser);
   pageMain.innerHTML = content;
   document.title = `${title} | Niños Sin Barreras`;
   const canonical = document.querySelector('link[rel="canonical"]');
@@ -254,6 +253,14 @@ function projectPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="/assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección. Su propuesta no es vender datos: es orientar con privacidad y conectar con apoyos confiables.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
 }
 
+function contactPage() {
+  const email = 'cu.lopez22@info.uas.edu.mx';
+  const phone = '6674068823';
+  const address = 'Av. Josefa Ortiz de Domínguez s/n, Ciudad Universitaria, C.P. 80013, Culiacán, Sinaloa, México.';
+  const mapQuery = encodeURIComponent(`Facultad de Informática Culiacán, Universidad Autónoma de Sinaloa, ${address}`);
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Contacto' }], eyebrow: 'ESTAMOS PARA ESCUCHARTE', title: 'Contacto', description: '¿Tienes una pregunta, una propuesta o quieres compartir una experiencia? Escríbenos y construyamos mejores redes de apoyo.', count: 'Hablemos' })}<section class="page-section page-container contact-layout"><div class="contact-intro"><span class="portal-eyebrow">ESCRÍBENOS</span><h2>Tu mensaje puede ayudar a mejorar este espacio.</h2><p>Si necesitas orientación sobre el proyecto, quieres colaborar o tienes una sugerencia para las familias, puedes contactarnos directamente.</p><div class="contact-info-list"><a class="contact-info-card" href="mailto:${email}"><span class="contact-info-icon" aria-hidden="true">✉</span><span><small>Correo electrónico</small><strong>${email}</strong></span><b>↗</b></a><a class="contact-info-card" href="tel:${phone}"><span class="contact-info-icon" aria-hidden="true">☎</span><span><small>Teléfono</small><strong>667 406 8823</strong></span><b>↗</b></a><div class="contact-info-card"><span class="contact-info-icon" aria-hidden="true">⌖</span><span><small>Ubicación</small><strong>FIC · Universidad Autónoma de Sinaloa</strong><em>${address}</em></span></div></div></div><form id="contact-form" class="contact-form-card"><div class="contact-form-heading"><span class="portal-eyebrow">MENSAJE</span><h2>Cuéntanos cómo podemos ayudarte.</h2><p>Los campos marcados con * son obligatorios.</p></div><div class="contact-form-grid"><label>Nombre *<input name="name" autocomplete="name" required></label><label>Correo electrónico *<input name="email" type="email" autocomplete="email" required></label></div><label>Asunto *<input name="subject" required></label><label>Mensaje *<textarea name="message" rows="6" required></textarea></label><label class="contact-check"><input type="checkbox" required><span>He leído el aviso de privacidad y acepto que se use mi información para responder a este mensaje.</span></label><button class="btn btn-primary" type="submit">Enviar mensaje <span>→</span></button><p class="contact-form-note">Al enviar, se abrirá tu aplicación de correo con el mensaje preparado para ${email}.</p></form></section><section class="contact-map-section"><div class="page-container contact-map-layout"><div><span class="portal-eyebrow">VISÍTANOS</span><h2>Encuéntranos en la FIC de la UAS.</h2><p>La Facultad de Informática Culiacán se encuentra en Ciudad Universitaria. Puedes abrir la ubicación directamente en Google Maps.</p><a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">Abrir en Google Maps <span>↗</span></a></div><iframe class="contact-map" title="Mapa de la Facultad de Informática Culiacán de la UAS" src="https://www.google.com/maps?q=${mapQuery}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>`, 'Contacto');
+}
+
 function searchPage() {
   const params = new URLSearchParams(window.location.search);
   const query = String(params.get('q') || '').trim();
@@ -299,6 +306,7 @@ function renderRoute() {
     publicFooter.hidden = false;
     normalizeLandingLinks();
     updateActiveNav();
+    window.NSB_I18N?.applyShell();
     return;
   }
   if (path === '/secciones') return sectionsPage();
@@ -311,6 +319,7 @@ function renderRoute() {
   if (path.startsWith('/ejercicios/')) return exerciseDetailPage(path.split('/')[2]);
   if (path === '/participa' || path === '/comunidad') return participatePage();
   if (path === '/proyecto') return projectPage();
+  if (path === '/contacto') return contactPage();
   if (path === '/buscar') return searchPage();
   if (path === '/privacidad') return legalPage('privacidad');
   if (path === '/terminos') return legalPage('terminos');
@@ -328,6 +337,14 @@ function navigate(path) {
 }
 
 document.addEventListener('submit', (event) => {
+  if (event.target.id === 'contact-form') {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const subject = String(data.get('subject') || 'Consulta desde Niños Sin Barreras').trim();
+    const body = `Nombre: ${String(data.get('name') || '').trim()}\nCorreo: ${String(data.get('email') || '').trim()}\n\nMensaje:\n${String(data.get('message') || '').trim()}`;
+    window.location.href = `mailto:cu.lopez22@info.uas.edu.mx?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return;
+  }
   if (event.target.matches('.site-search-form')) {
     event.preventDefault();
     const query = String(new FormData(event.target).get('q') || '').trim();

@@ -67,27 +67,37 @@
         <div class="auth-mobile-brand"><img src="assets/puente.png" alt=""><b>Niños Sin Barreras</b></div>
         <div class="auth-heading"><span class="eyebrow" id="auth-eyebrow">BIENVENIDO/A A LA COMUNIDAD</span><h1 id="auth-title">Qué gusto tenerte aquí</h1><p id="auth-description">Inicia sesión para continuar con tu comunidad.</p></div>
         <div class="auth-tabs" role="tablist" aria-label="Acceso"><button class="auth-tab active" data-action="auth-tab" data-tab="login" role="tab" aria-selected="true">Iniciar sesión</button><button class="auth-tab" data-action="auth-tab" data-tab="register" role="tab" aria-selected="false">Crear cuenta</button></div>
+        <button class="btn btn-google btn-full" type="button" data-action="google-login"><span class="google-mark" aria-hidden="true">G</span> Continuar con Google</button>
+        <div class="auth-divider"><span>o usa tu correo</span></div>
         <form id="login-form" class="auth-form">
           <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
-          <label>Contraseña<div class="password-wrap"><input type="password" name="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required minlength="4"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Mostrar contraseña">◉</button></div></label>
-          <div class="form-row form-row-between"><label class="check-label"><input type="checkbox" name="remember"> <span>Recordar mi sesión</span></label><span class="muted-small">Modo demostración</span></div>
+          <label>Contraseña<div class="password-wrap"><input type="password" name="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required minlength="6"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Mostrar contraseña">◉</button></div></label>
+          <div class="form-row form-row-between"><label class="check-label"><input type="checkbox" name="remember"> <span>Recordar mi sesión</span></label><button class="forgot-link" type="button" data-action="forgot-password">¿Olvidaste tu contraseña?</button></div>
           <button class="btn btn-primary btn-full" type="submit">Entrar a mi espacio <span>→</span></button>
-          <p class="auth-note">Prototipo: el acceso es local y no valida una cuenta real. No uses contraseñas personales.</p>
+          <p class="auth-note">Tu cuenta se protege con Firebase. Si activas el segundo factor, también te pediremos un código por SMS.</p>
         </form>
         <form id="register-form" class="auth-form" hidden>
           <div class="form-grid-two"><label>Nombre<input name="name" placeholder="Tu nombre" autocomplete="name" required></label><label>Apellido<input name="surname" placeholder="Tu apellido" required></label></div>
           <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
           <label>¿Cómo participarás?<select name="role" required><option value="familia">Soy mamá, papá o tutor/a</option><option value="especialista">Soy profesional o especialista</option><option value="organizacion">Represento una organización o centro</option></select></label>
-          <label>Contraseña<input type="password" name="password" placeholder="Crea una contraseña de prueba" minlength="4" required></label>
+          <label>Contraseña<input type="password" name="password" placeholder="Crea una contraseña segura" autocomplete="new-password" minlength="6" required></label>
           <label class="check-label terms"><input type="checkbox" required><span>He leído el aviso de privacidad del prototipo y acepto continuar.</span></label>
           <button class="btn btn-primary btn-full" type="submit">Crear mi cuenta <span>→</span></button>
-          <p class="auth-note">Demo local: los datos del perfil quedan guardados únicamente en este navegador. No ingreses información médica sensible.</p>
+          <p class="auth-note">Te enviaremos un correo para verificar tu cuenta. No incluyas diagnósticos ni información médica de menores.</p>
         </form>
       </div>
     </section>
   </div>
 
+  <div class="modal-backdrop" id="security-backdrop" hidden>
+    <section class="auth-modal security-modal" role="dialog" aria-modal="true" aria-labelledby="security-title">
+      <button class="modal-close" data-action="close-security" aria-label="Cerrar">×</button>
+      <div class="security-content" id="security-content"></div>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script type="module" src="firebase-auth.js"></script>
 </body>
 </html>

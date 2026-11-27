@@ -1,5 +1,6 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const main=$('#main-content'), modal=$('#modal-backdrop'); let currentUser=null;
+window.__setNsbUser=(user)=>{currentUser=user;if(user){dashboard();window.dispatchEvent(new CustomEvent('nsb:dashboard'))}else{landing()}};
 const features=[['♡','Orientación confiable','Información clara para comprender diagnósticos, opciones de atención y próximos pasos.'],['▤','Materiales descargables','Guías y recursos educativos sobre autismo, síndrome de Down y otras condiciones.'],['⌖','Centros de apoyo','Un directorio organizado para localizar escuelas, terapias y servicios cercanos.'],['◎','Comunidad de familias','Un espacio respetuoso para compartir experiencias, preguntas y acompañamiento.'],['✚','Directorio profesional','Perfiles informativos de especialistas y terapeutas, sujetos a validación.'],['↗','Alianzas y apoyo','Vinculación con instituciones, fundaciones, escuelas y organizaciones.']];
 function landing(){main.innerHTML=`
 <section class="portal-hero" id="inicio">

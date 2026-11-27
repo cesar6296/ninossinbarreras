@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/secciones", "destination": "/index.html" },
+    { "source": "/recursos", "destination": "/index.html" },
+    { "source": "/recursos/:path*", "destination": "/index.html" },
+    { "source": "/ejercicios/:path*", "destination": "/index.html" },
+    { "source": "/participa", "destination": "/index.html" },
+    { "source": "/comunidad", "destination": "/index.html" },
+    { "source": "/proyecto", "destination": "/index.html" }
+  ]
+}

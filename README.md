@@ -42,6 +42,17 @@ Después abre `http://localhost:4173` y prueba:
 4. Cerrar sesión y volver a entrar para recibir el código SMS.
 5. Usar **¿Olvidaste tu contraseña?** desde el formulario de acceso.
 
+## Rutas públicas
+
+- `/secciones`: punto de entrada a las áreas del proyecto.
+- `/recursos`: biblioteca general de temas y ejercicios.
+- `/recursos/desarrollo-emocional` y otras rutas de tema: ejercicios relacionados y migajas de pan.
+- `/ejercicios/semaforo-de-emociones` y otras rutas de ejercicio: instrucciones paso a paso.
+- `/participa`: familias, especialistas, organizaciones y comunidad.
+- `/proyecto`: explicación del proyecto y resumen de su modelo.
+
+`vercel.json` incluye las reglas para que estas rutas carguen `index.html` cuando alguien entra directamente desde la barra del navegador.
+
 ## Pendientes antes de producción
 
 El directorio, mapa, foro, contenido editorial, moderación, perfiles de especialistas, verificación documental, avisos legales, reglas de Firestore/Storage y las hipótesis de ingresos aún requieren backend, datos verificados y validación con familias y especialistas. No se deben publicar datos médicos ni información identificable de menores.

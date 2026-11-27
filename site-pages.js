@@ -1,0 +1,224 @@
+const pageMain = document.querySelector('#main-content');
+const publicHeader = document.querySelector('#public-header');
+const publicFooter = document.querySelector('#public-footer');
+
+const escPage = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+
+const resources = {
+  'desarrollo-emocional': {
+    title: 'Desarrollo emocional',
+    description: 'Actividades sencillas para reconocer emociones, expresarlas y construir momentos de calma en familia.',
+    count: 3,
+    accent: 'teal',
+    exercises: [
+      { slug: 'semaforo-de-emociones', title: 'Semáforo de emociones', type: 'Ejercicio guiado', duration: '10 min', audience: '4 a 10 años', summary: 'Una dinámica visual para identificar cómo se siente y elegir una acción de calma.', steps: ['Dibuja tres círculos: verde, amarillo y rojo.', 'Pregunten cómo se siente cada persona y elijan un color.', 'En amarillo, prueben respirar, tomar agua o pedir un abrazo.', 'En rojo, hagan una pausa y busquen apoyo de una persona adulta de confianza.'] },
+      { slug: 'rueda-de-la-calma', title: 'Rueda de la calma', type: 'Actividad familiar', duration: '15 min', audience: 'Todas las edades', summary: 'Construyan una lista de estrategias que puedan usar antes de que una emoción se vuelva demasiado intensa.', steps: ['Dibuja una rueda con cuatro espacios.', 'Escriban acciones que ayuden a calmarse: respirar, dibujar, caminar o hablar.', 'Elijan una estrategia para practicar cuando estén tranquilos.', 'Revisen después qué funcionó y qué necesitan ajustar.'] },
+      { slug: 'cuento-del-puente', title: 'El cuento del puente', type: 'Para conversar', duration: '15 min', audience: '3 a 8 años', summary: 'Un relato breve para hablar sobre pedir ayuda, esperar y volver a intentarlo.', steps: ['Inventen un personaje que quiere cruzar un puente.', 'Pregunten qué podría sentir en cada parte del camino.', 'Agreguen una persona o herramienta que le ayude.', 'Cierren con una frase: “Pedir ayuda también es avanzar”.'] }
+    ]
+  },
+  'crianza-respetuosa': {
+    title: 'Crianza respetuosa',
+    description: 'Herramientas para establecer límites claros, acompañar conductas difíciles y cuidar el vínculo.',
+    count: 2,
+    accent: 'orange',
+    exercises: [
+      { slug: 'limites-que-cuidan', title: 'Límites que cuidan', type: 'Ejercicio guiado', duration: '10 min', audience: 'Familias', summary: 'Transformen una regla difícil en un acuerdo claro, breve y posible de cumplir.', steps: ['Elijan una situación cotidiana que genera conflicto.', 'Escriban qué necesitan proteger: seguridad, descanso o respeto.', 'Formulen una regla en positivo y expliquen la razón.', 'Acuerden qué apoyo habrá si cuesta cumplirla.'] },
+      { slug: 'pausa-antes-de-responder', title: 'Pausa antes de responder', type: 'Práctica para adultos', duration: '5 min', audience: 'Personas cuidadoras', summary: 'Una pausa breve para responder con intención en momentos de tensión.', steps: ['Detén la respuesta automática y baja el volumen de tu voz.', 'Respira lentamente tres veces.', 'Nombra lo que observas sin etiquetar a la niña o niño.', 'Di cuál será el siguiente paso concreto.'] }
+    ]
+  },
+  'comunicacion-familiar': {
+    title: 'Comunicación familiar',
+    description: 'Ideas para escuchar, conversar y construir confianza en los momentos cotidianos.',
+    count: 2,
+    accent: 'violet',
+    exercises: [
+      { slug: 'escuchar-sin-resolver', title: 'Escuchar sin resolver', type: 'Práctica familiar', duration: '8 min', audience: 'Todas las edades', summary: 'Un turno de escucha donde la meta es comprender antes de dar soluciones.', steps: ['Elijan quién quiere hablar primero.', 'La otra persona escucha sin interrumpir durante dos minutos.', 'Repite lo que entendiste empezando con: “Lo que escucho es...”.', 'Pregunten si hay algo más que la otra persona quiera contar.'] },
+      { slug: 'tarjetas-de-conversacion', title: 'Tarjetas de conversación', type: 'Actividad lúdica', duration: '15 min', audience: '6 años en adelante', summary: 'Preguntas simples para abrir conversaciones sobre el día, los logros y las preocupaciones.', steps: ['Escriban preguntas en tarjetas de colores.', 'Cada persona toma una tarjeta y responde si quiere.', 'Nadie está obligado a compartir algo privado.', 'Agradezcan la respuesta y eviten burlas o juicios.'] }
+    ]
+  },
+  'rutinas-y-habitos': {
+    title: 'Rutinas y hábitos',
+    description: 'Recursos para anticipar cambios, organizar actividades y acompañar hábitos con menos tensión.',
+    count: 2,
+    accent: 'teal',
+    exercises: [
+      { slug: 'mi-rutina-visual', title: 'Mi rutina visual', type: 'Herramienta práctica', duration: '20 min', audience: '3 a 12 años', summary: 'Una secuencia visual para hacer más predecibles las actividades del día.', steps: ['Elijan una rutina: mañana, comida o dormir.', 'Dibujen o impriman de cuatro a seis pasos.', 'Coloquen la secuencia a la altura de la niña o niño.', 'Permitan marcar cada paso terminado y celebrar el esfuerzo.'] },
+      { slug: 'anticipar-los-cambios', title: 'Anticipar los cambios', type: 'Actividad familiar', duration: '5 min', audience: 'Todas las edades', summary: 'Una forma de preparar una transición antes de que ocurra.', steps: ['Explica qué va a cambiar usando palabras concretas.', 'Di qué se mantiene igual.', 'Ofrece dos opciones pequeñas cuando sea posible.', 'Recuerda el plan con tiempo y valida la emoción.'] }
+    ]
+  },
+  'neurodiversidad-e-inclusion': {
+    title: 'Neurodiversidad e inclusión',
+    description: 'Puntos de partida para comprender distintas formas de aprender, comunicarse y participar.',
+    count: 2,
+    accent: 'violet',
+    exercises: [
+      { slug: 'mapa-de-apoyos', title: 'Mapa de apoyos', type: 'Herramienta familiar', duration: '20 min', audience: 'Familias', summary: 'Identifiquen personas, espacios y ajustes que facilitan la participación.', steps: ['Dibuja tres círculos: casa, escuela y comunidad.', 'Anota quién puede apoyar en cada espacio.', 'Agrega qué ajuste concreto facilita cada actividad.', 'Elige un apoyo para conversar esta semana.'] },
+      { slug: 'adaptar-una-actividad', title: 'Adaptar una actividad', type: 'Actividad práctica', duration: '15 min', audience: 'Familias y docentes', summary: 'Observen una actividad y piensen cómo hacerla más accesible sin quitarle sentido.', steps: ['Elige una actividad que resulte difícil.', 'Separa lo esencial de lo que puede cambiar.', 'Ofrece apoyos visuales, más tiempo o una forma distinta de responder.', 'Pregunta qué ayuda y ajusta con la persona.'] }
+    ]
+  },
+  'escuela-y-aprendizaje': {
+    title: 'Escuela y aprendizaje',
+    description: 'Guías para dialogar con docentes y construir apoyos que favorezcan la participación escolar.',
+    count: 2,
+    accent: 'orange',
+    exercises: [
+      { slug: 'preparar-una-reunion-escolar', title: 'Preparar una reunión escolar', type: 'Guía para familias', duration: '15 min', audience: 'Familias', summary: 'Una hoja de preparación para conversar sobre fortalezas, necesidades y acuerdos.', steps: ['Anota tres fortalezas y tres situaciones que requieren apoyo.', 'Describe qué ocurre antes, durante y después.', 'Escribe una petición concreta y cómo sabrán si ayudó.', 'Cierra con responsables y fecha para revisar el acuerdo.'] },
+      { slug: 'semaforo-de-tareas', title: 'Semáforo de tareas', type: 'Herramienta práctica', duration: '10 min', audience: '6 a 12 años', summary: 'Clasifiquen las tareas por nivel de apoyo para pedir ayuda a tiempo.', steps: ['Verde: puedo hacerlo de forma independiente.', 'Amarillo: necesito una pista o dividirlo en pasos.', 'Rojo: necesito acompañamiento para comenzar.', 'Revisen si una tarea cambió de color con la práctica.'] }
+    ]
+  },
+  'seguridad-emocional': {
+    title: 'Seguridad emocional y posible maltrato',
+    description: 'Orientación general para reconocer preocupaciones, fortalecer redes de apoyo y buscar ayuda profesional.',
+    count: 2,
+    accent: 'sensitive',
+    warning: 'Si existe peligro inmediato o una niña, niño o adolescente está en riesgo, busca ayuda de emergencia y servicios de protección de tu localidad.',
+    exercises: [
+      { slug: 'red-de-personas-seguras', title: 'Red de personas seguras', type: 'Plan de apoyo', duration: '15 min', audience: 'Familias', summary: 'Identifiquen personas adultas confiables a quienes se pueda acudir cuando algo preocupa.', sensitive: true, steps: ['Piensa en dos o tres personas adultas confiables.', 'Anota cómo se les puede contactar.', 'Acuerden una frase para pedir ayuda sin explicar todo frente a otras personas.', 'Guarda el plan en un lugar seguro y accesible.'] },
+      { slug: 'registro-de-preocupaciones', title: 'Registro de preocupaciones', type: 'Orientación', duration: '10 min', audience: 'Personas cuidadoras', summary: 'Un registro objetivo de fechas, situaciones y cambios para conversar con un profesional.', sensitive: true, steps: ['Anota fecha, lugar y qué observaste sin interpretar.', 'Registra cómo respondió la niña, niño o adolescente.', 'Evita interrogar o presionar para obtener respuestas.', 'Comparte la información con un profesional o servicio de protección.'] }
+    ]
+  },
+  'bienestar-de-quien-cuida': {
+    title: 'Bienestar de quien cuida',
+    description: 'Pequeñas prácticas para cuidar tu energía, reconocer límites y pedir apoyo sin culpa.',
+    count: 2,
+    accent: 'teal',
+    exercises: [
+      { slug: 'pausa-de-tres-minutos', title: 'Pausa de tres minutos', type: 'Práctica de autocuidado', duration: '3 min', audience: 'Personas cuidadoras', summary: 'Un momento breve para notar cómo estás y elegir una acción que te ayude.', steps: ['Apoya los pies en el suelo.', 'Nombra una emoción y una necesidad propia.', 'Haz tres respiraciones lentas.', 'Elige una acción pequeña: agua, descanso o pedir relevo.'] },
+      { slug: 'pedir-ayuda-concreta', title: 'Pedir ayuda concreta', type: 'Actividad de red', duration: '10 min', audience: 'Personas cuidadoras', summary: 'Convierte “necesito ayuda” en una petición que otra persona pueda comprender.', steps: ['Elige una tarea específica que te pesa.', 'Define cuándo y cuánto tiempo necesitas apoyo.', 'Pide ayuda a una persona concreta.', 'Agradece y revisa si el acuerdo funcionó.'] }
+    ]
+  }
+};
+
+const allExercises = Object.values(resources).flatMap((resource) => resource.exercises.map((exercise) => ({ ...exercise, resourceTitle: resource.title, resourceSlug: Object.keys(resources).find((key) => resources[key] === resource), accent: resource.accent })));
+
+function breadcrumbs(items) {
+  return `<nav class="breadcrumbs" aria-label="Migas de pan">${items.map((item, index) => index === items.length - 1 ? `<span aria-current="page">${item.label}</span>` : `<a href="${item.href}">${item.label}</a><b aria-hidden="true">›</b>`).join('')}</nav>`;
+}
+
+function pageHero({ crumbs, eyebrow, title, description, count, accent = 'teal' }) {
+  return `<section class="page-hero page-hero-${accent}"><div class="page-container">${breadcrumbs(crumbs)}<span class="page-eyebrow">${eyebrow || ''}</span><div class="page-title-row"><h1>${title}</h1>${count ? `<span class="page-count">${count}</span>` : ''}</div>${description ? `<p>${description}</p>` : ''}</div></section>`;
+}
+
+function publicPage(content, title) {
+  publicHeader.hidden = false;
+  publicFooter.hidden = false;
+  pageMain.innerHTML = content;
+  document.title = `${title} | Niños Sin Barreras`;
+  window.scrollTo(0, 0);
+  updateActiveNav();
+}
+
+function updateActiveNav() {
+  const path = routePath();
+  document.querySelectorAll('.public-nav a').forEach((link) => {
+    const linkPath = link.getAttribute('href');
+    link.classList.toggle('active', linkPath === path || (path.startsWith('/recursos') && linkPath === '/recursos'));
+  });
+}
+
+function normalizeLandingLinks() {
+  Object.entries(legacyRoutes).forEach(([legacy, route]) => {
+    document.querySelectorAll(`a[href="${legacy}"]`).forEach((link) => link.setAttribute('href', route));
+  });
+}
+
+function resourceCard(slug, resource) {
+  return `<a class="resource-hub-card resource-accent-${resource.accent}" href="/recursos/${slug}"><span class="resource-card-icon">✳</span><span class="resource-card-count">${resource.count} ejercicios</span><h3>${resource.title}</h3><p>${resource.description}</p><span class="resource-card-link">Explorar tema <b>→</b></span></a>`;
+}
+
+function exerciseCard(exercise) {
+  return `<a class="exercise-card ${exercise.sensitive ? 'exercise-sensitive' : ''}" href="/ejercicios/${exercise.slug}"><div class="exercise-card-top"><span class="exercise-type">${exercise.type}</span><span class="exercise-duration">${exercise.duration}</span></div><h3>${exercise.title}</h3><p>${exercise.summary}</p><div class="exercise-meta"><span>${exercise.audience}</span><b>Ver ejercicio →</b></div></a>`;
+}
+
+function sectionsPage() {
+  const cards = [
+    { href: '/recursos', kicker: '01', icon: '✳', title: 'Recursos para familias', text: 'Ejercicios y orientaciones organizados por tema para acompañar el día a día.' },
+    { href: '/recursos/desarrollo-emocional', kicker: '02', icon: '♡', title: 'Desarrollo emocional', text: 'Actividades para reconocer emociones y construir momentos de calma.' },
+    { href: '/recursos/neurodiversidad-e-inclusion', kicker: '03', icon: '◎', title: 'Neurodiversidad e inclusión', text: 'Apoyos para que cada niña y niño pueda participar y aprender.' },
+    { href: '/participa', kicker: '04', icon: '⌂', title: 'Comunidad y alianzas', text: 'Familias, especialistas, escuelas y organizaciones construyendo redes.' }
+  ];
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Secciones' }], eyebrow: 'EXPLORA', title: 'Encuentra un punto de partida', description: 'Cada sección te lleva a recursos, ejercicios y espacios pensados para acompañarte con claridad.', count: '4 secciones' })}<section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">PARA TU FAMILIA</span><h2>Elige cómo quieres comenzar.</h2><p>No tienes que recorrer todo de una vez. Empieza por el tema que más se parece a lo que estás viviendo hoy.</p></div><div class="section-card-grid">${cards.map((card) => `<a class="section-page-card" href="${card.href}"><span class="section-card-kicker">${card.kicker}</span><span class="section-page-icon">${card.icon}</span><h3>${card.title}</h3><p>${card.text}</p><span class="section-card-link">Explorar <b>→</b></span></a>`).join('')}</div></section><section class="page-band page-container"><div><span class="portal-eyebrow">PERSONALIZA TU EXPERIENCIA</span><h2>Cuando tengas una cuenta, podremos recomendarte ejercicios según tus temas.</h2></div><button class="btn btn-primary" data-action="open-register">Crear mi perfil <span>→</span></button></section>`, 'Secciones');
+}
+
+function resourcesPage() {
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Recursos' }], eyebrow: 'BIBLIOTECA PARA FAMILIAS', title: 'Recursos para acompañar', description: 'Explora ejercicios guiados, actividades lúdicas y herramientas para conversar con tu familia.', count: `${Object.values(resources).reduce((total, resource) => total + resource.count, 0)} ejercicios` })}<section class="page-section page-container"><div class="resource-filter-row"><span class="filter-label">EXPLORA POR TEMA</span><a class="filter-pill active" href="/recursos">Todos (${Object.keys(resources).length})</a>${Object.entries(resources).slice(0, 4).map(([slug, resource]) => `<a class="filter-pill" href="/recursos/${slug}">${resource.title}</a>`).join('')}</div><div class="resource-hub-grid">${Object.entries(resources).map(([slug, resource]) => resourceCard(slug, resource)).join('')}</div></section><section class="page-container support-callout"><div><span class="portal-eyebrow">¿NO SABES POR DÓNDE EMPEZAR?</span><h2>Elige un tema y prueba un ejercicio breve.</h2><p>Si tienes una cuenta, puedes guardar tus temas de interés para que estas recomendaciones aparezcan en tu espacio personal.</p></div><button class="btn btn-primary" data-action="open-register">Personalizar mi espacio <span>→</span></button></section>`, 'Recursos');
+}
+
+function resourceDetailPage(slug) {
+  const resource = resources[slug];
+  if (!resource) return notFoundPage();
+  const otherResources = Object.entries(resources).filter(([otherSlug]) => otherSlug !== slug).slice(0, 4);
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Recursos', href: '/recursos' }, { label: resource.title }], eyebrow: 'RECURSOS PARA FAMILIAS', title: resource.title, description: resource.description, count: `${resource.count} entradas`, accent: resource.accent })}<section class="page-section page-container"><div class="detail-filter-row"><span class="filter-label">CATEGORÍAS</span><a class="filter-pill" href="/recursos">Todas (${Object.values(resources).reduce((total, item) => total + item.count, 0)})</a><a class="filter-pill active" href="/recursos/${slug}">${resource.title} (${resource.count})</a></div>${resource.warning ? `<div class="safety-banner"><strong>Antes de comenzar</strong><p>${resource.warning}</p></div>` : ''}<div class="exercise-list-heading"><div><span class="portal-eyebrow">EJERCICIOS CORRESPONDIENTES</span><h2>Elige una actividad para comenzar.</h2></div><span class="exercise-list-count">${resource.count} opciones</span></div><div class="exercise-grid">${resource.exercises.map(exerciseCard).join('')}</div></section><section class="page-section related-section"><div class="page-container"><div class="section-intro"><span class="portal-eyebrow">TAMBIÉN PUEDE INTERESARTE</span><h2>Continúa explorando.</h2></div><div class="related-grid">${otherResources.map(([otherSlug, otherResource]) => resourceCard(otherSlug, otherResource)).join('')}</div></div></section>`, resource.title);
+}
+
+function exerciseDetailPage(slug) {
+  const exercise = allExercises.find((item) => item.slug === slug);
+  if (!exercise) return notFoundPage();
+  const resourcePath = `/recursos/${exercise.resourceSlug}`;
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Recursos', href: '/recursos' }, { label: exercise.resourceTitle, href: resourcePath }, { label: exercise.title }], eyebrow: exercise.type.toUpperCase(), title: exercise.title, description: exercise.summary, accent: exercise.sensitive ? 'sensitive' : exercise.accent })}<section class="page-section page-container exercise-detail-layout"><article class="exercise-detail-card ${exercise.sensitive ? 'exercise-sensitive' : ''}"><div class="exercise-detail-meta"><span>${exercise.duration}</span><span>${exercise.audience}</span></div><h2>Cómo hacerlo</h2><ol class="exercise-steps">${exercise.steps.map((step) => `<li>${step}</li>`).join('')}</ol><div class="exercise-reflection"><span class="portal-eyebrow">PARA CERRAR</span><p>Pregunten: <strong>¿Qué nos ayudó y qué podríamos probar la próxima vez?</strong></p></div>${exercise.sensitive ? '<div class="safety-banner compact"><strong>Recuerda</strong><p>Este ejercicio no determina si existe maltrato ni reemplaza la orientación de un profesional. Si hay riesgo, busca ayuda de tu localidad.</p></div>' : ''}</article><aside class="exercise-aside"><span class="portal-eyebrow">EN ESTA ACTIVIDAD</span><h3>Un paso a la vez.</h3><p>No necesitas hacerlo perfecto. Observa cómo responde tu familia y adapta la actividad a sus necesidades.</p><a class="btn btn-outline" href="${resourcePath}">Volver al tema <span>↗</span></a></aside></section>`, exercise.title);
+}
+
+function participatePage() {
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Comunidad' }], eyebrow: 'CONSTRUYAMOS EN COMUNIDAD', title: 'Hay muchas maneras de tender un puente', description: 'Familias, especialistas, escuelas, centros y organizaciones pueden sumar sus conocimientos y experiencias.', count: '3 formas de participar' })}<section class="page-section page-container"><div class="participation-page-grid"><article><span class="participate-icon">♡</span><span class="portal-eyebrow">FAMILIAS</span><h2>Encuentra acompañamiento.</h2><p>Personaliza tus temas, explora ejercicios y comparte preguntas en un espacio respetuoso.</p><button class="btn btn-primary" data-action="open-register">Crear perfil familiar <span>→</span></button></article><article><span class="participate-icon">✚</span><span class="portal-eyebrow">ESPECIALISTAS</span><h2>Comparte conocimiento.</h2><p>Participa en la revisión de contenidos y ayuda a que la información sea clara y responsable.</p><button class="btn btn-outline" data-action="open-register">Quiero colaborar <span>→</span></button></article><article><span class="participate-icon">⌂</span><span class="portal-eyebrow">ORGANIZACIONES</span><h2>Acerca oportunidades.</h2><p>Conecta servicios, escuelas, fundaciones y recursos con las familias que los necesitan.</p><button class="btn btn-outline" data-action="open-register">Sumar una alianza <span>→</span></button></article></div></section><section class="community-preview"><div class="page-container"><div class="section-intro"><span class="portal-eyebrow">COMUNIDAD DE FAMILIAS</span><h2>Un lugar para no recorrer el camino a solas.</h2><p>La plataforma contempla un foro moderado para compartir experiencias, preguntas y recursos, siempre cuidando la privacidad.</p></div><div class="forum-preview"><div><span class="forum-avatar">♡</span><div><strong>Bienvenidas y bienvenidos</strong><p>¿Qué tipo de apoyo te gustaría encontrar en la plataforma?</p></div></div><span class="forum-status">Próximamente</span></div><p class="content-disclaimer">Las publicaciones deberán contar con reglas de convivencia, moderación y protección de datos antes de habilitarse en producción.</p></div></section>`, 'Comunidad');
+}
+
+function projectPage() {
+  const blocks = [['Propuesta de valor', 'Orientación, materiales, centros y comunidad en un solo lugar.'], ['Familias', 'Madres, padres y tutores de niñas y niños con discapacidad o neurodivergencia.'], ['Relación', 'Acompañamiento cercano, contenido revisado y una comunidad respetuosa.'], ['Socios', 'Especialistas, escuelas, centros de apoyo, fundaciones e instituciones.'], ['Sostenibilidad', 'Patrocinios, donaciones, convenios y visibilidad profesional como hipótesis por validar.'], ['Pendientes', 'Contenido profesional, datos reales, moderación, mapa conectado y validación con familias.']];
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
+}
+
+function notFoundPage() {
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Página no encontrada' }], eyebrow: '404', title: 'Este puente todavía no está construido', description: 'La página que buscas no existe o se movió de lugar.' })}<section class="page-section page-container not-found"><a class="btn btn-primary" href="/">Volver al inicio <span>→</span></a></section>`, 'Página no encontrada');
+}
+
+function routePath() {
+  const path = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
+  return path || '/';
+}
+
+function renderRoute() {
+  const path = routePath();
+  if (path === '/' || path === '/index.html') {
+    if (typeof window.landing === 'function') window.landing();
+    document.title = 'Niños Sin Barreras | Construyendo puentes, no muros';
+    publicHeader.hidden = false;
+    publicFooter.hidden = false;
+    normalizeLandingLinks();
+    updateActiveNav();
+    return;
+  }
+  if (path === '/secciones') return sectionsPage();
+  if (path === '/recursos') return resourcesPage();
+  if (path.startsWith('/recursos/')) return resourceDetailPage(path.split('/')[2]);
+  if (path.startsWith('/ejercicios/')) return exerciseDetailPage(path.split('/')[2]);
+  if (path === '/participa' || path === '/comunidad') return participatePage();
+  if (path === '/proyecto') return projectPage();
+  return notFoundPage();
+}
+
+const legacyRoutes = { '#inicio': '/', '#secciones': '/secciones', '#contenido': '/recursos', '#proyecto': '/proyecto', '#participa': '/participa', '#propuesta': '/secciones' };
+
+function navigate(path) {
+  if (path === routePath()) return;
+  window.history.pushState({}, '', path);
+  renderRoute();
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const href = link.getAttribute('href');
+  if (legacyRoutes[href]) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return navigate(legacyRoutes[href]);
+  }
+  if (href?.startsWith('/') && !href.startsWith('//')) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return navigate(href);
+  }
+}, true);
+
+window.addEventListener('popstate', renderRoute);
+renderRoute();

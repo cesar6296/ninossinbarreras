@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12345b">
+  <meta name="description" content="Niños Sin Barreras: información, recursos, orientación y comunidad para acompañar a familias de niñas y niños con discapacidad o neurodivergencia.">
+  <title>Niños Sin Barreras | Construyendo puentes, no muros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/puente.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#102f54;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;box-shadow:0 12px 30px #102f5433;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}</style>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="public-header" id="public-header">
+      <a class="brand" href="#inicio" aria-label="Niños Sin Barreras, inicio">
+        <img class="brand-bridge" src="assets/puente.png" alt="">
+        <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
+      </a>
+      <nav class="public-nav" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#secciones">Explorar</a>
+        <a href="#contenido">Recursos</a>
+        <a href="#proyecto">El proyecto</a>
+        <a href="#participa">Comunidad</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
+        <button class="btn btn-primary" data-action="open-register">Crear cuenta <span aria-hidden="true">↗</span></button>
+      </div>
+      <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú">☰</button>
+    </header>
+
+    <main id="main-content" tabindex="-1"></main>
+
+    <footer class="public-footer" id="public-footer">
+      <div class="footer-main">
+        <a class="brand brand-light" href="#inicio">
+          <img class="brand-bridge" src="assets/puente.png" alt="">
+          <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
+        </a>
+        <p>Un espacio para acompañar a las familias, compartir conocimiento y acercar oportunidades.</p>
+        <div class="footer-links"><a href="#proyecto">El proyecto</a><a href="#participa">Alianzas</a><button data-action="open-login">Acceso a la comunidad</button></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Niños Sin Barrera · Proyecto en desarrollo</span><span>La información de la plataforma no sustituye la valoración de profesionales.</span></div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button>
+      <div class="auth-aside">
+        <span class="eyebrow eyebrow-light">UN LUGAR PARA ACOMPAÑARNOS</span>
+        <div class="auth-illustration" aria-hidden="true">
+          <div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div>
+          <div class="house"><div class="roof"></div><div class="house-body"><div class="window"></div><div class="door"></div></div></div>
+          <div class="auth-heart">♡</div>
+        </div>
+        <h2>En cada paso,<br>no están solos.</h2>
+        <p>Encuentra información confiable, recursos útiles y una comunidad que entiende tu camino.</p>
+        <div class="auth-dots"><i></i><i></i><i></i></div>
+      </div>
+      <div class="auth-content">
+        <div class="auth-mobile-brand"><img src="assets/puente.png" alt=""><b>Niños Sin Barreras</b></div>
+        <div class="auth-heading"><span class="eyebrow" id="auth-eyebrow">BIENVENIDO/A A LA COMUNIDAD</span><h1 id="auth-title">Qué gusto tenerte aquí</h1><p id="auth-description">Inicia sesión para continuar con tu comunidad.</p></div>
+        <div class="auth-tabs" role="tablist" aria-label="Acceso"><button class="auth-tab active" data-action="auth-tab" data-tab="login" role="tab" aria-selected="true">Iniciar sesión</button><button class="auth-tab" data-action="auth-tab" data-tab="register" role="tab" aria-selected="false">Crear cuenta</button></div>
+        <form id="login-form" class="auth-form">
+          <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
+          <label>Contraseña<div class="password-wrap"><input type="password" name="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required minlength="4"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Mostrar contraseña">◉</button></div></label>
+          <div class="form-row form-row-between"><label class="check-label"><input type="checkbox" name="remember"> <span>Recordar mi sesión</span></label><span class="muted-small">Modo demostración</span></div>
+          <button class="btn btn-primary btn-full" type="submit">Entrar a mi espacio <span>→</span></button>
+          <p class="auth-note">Prototipo: el acceso es local y no valida una cuenta real. No uses contraseñas personales.</p>
+        </form>
+        <form id="register-form" class="auth-form" hidden>
+          <div class="form-grid-two"><label>Nombre<input name="name" placeholder="Tu nombre" autocomplete="name" required></label><label>Apellido<input name="surname" placeholder="Tu apellido" required></label></div>
+          <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
+          <label>¿Cómo participarás?<select name="role" required><option value="familia">Soy mamá, papá o tutor/a</option><option value="especialista">Soy profesional o especialista</option><option value="organizacion">Represento una organización o centro</option></select></label>
+          <label>Contraseña<input type="password" name="password" placeholder="Crea una contraseña de prueba" minlength="4" required></label>
+          <label class="check-label terms"><input type="checkbox" required><span>He leído el aviso de privacidad del prototipo y acepto continuar.</span></label>
+          <button class="btn btn-primary btn-full" type="submit">Crear mi cuenta <span>→</span></button>
+          <p class="auth-note">Demo local: los datos del perfil quedan guardados únicamente en este navegador. No ingreses información médica sensible.</p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

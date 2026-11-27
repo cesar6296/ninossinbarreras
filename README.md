@@ -22,7 +22,7 @@ La interfaz usa Firebase Authentication para:
 - recuperación de contraseña por correo;
 - verificación en dos pasos por SMS, tanto para activarla desde el perfil como para completar el inicio de sesión.
 
-Después del primer acceso, la persona completa un perfil inicial con la etapa, las necesidades de apoyo, las condiciones que desea considerar y sus temas de interés. Esos datos pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel. La página pública **/recursos** también tiene un formulario de orientación: permite recibir un punto de partida sin obligar a crear una cuenta.
+Después del primer acceso, la persona debe completar un perfil inicial con la etapa, las necesidades de apoyo, las condiciones que desea considerar y sus temas de interés antes de entrar al panel. Así las recomendaciones parten de lo que la familia indicó y no de una selección al azar. Esos datos pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel. La página pública **/recursos** también tiene un formulario de orientación para explorar la biblioteca sin crear una cuenta; al iniciar sesión, el perfil personalizado es obligatorio.
 
 Después de iniciar sesión, la aplicación dirige a `/mi-perfil`. Esa ruta muestra el perfil solamente cuando existe una sesión activa; si no, presenta el aviso para crear una cuenta o iniciar sesión.
 
@@ -83,6 +83,8 @@ Después abre `http://localhost:4173` y prueba:
 - `/participa`: familias, especialistas, organizaciones y comunidad.
 - `/proyecto`: explicación del proyecto y resumen de su modelo.
 - `/mi-perfil`: perfil privado después de iniciar sesión.
+
+La portada es intencionalmente breve: presenta el propósito y tres caminos principales, mientras que el contenido completo vive en `/recursos`, `/secciones`, `/participa` y en las páginas individuales de ejercicios. Las tarjetas de recursos llevan a contenido navegable real y las migajas de pan ayudan a regresar a la sección anterior.
 
 `vercel.json` incluye las reglas para que estas rutas carguen `index.html` cuando alguien entra directamente desde la barra del navegador.
 

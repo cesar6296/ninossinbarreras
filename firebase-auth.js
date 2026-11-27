@@ -623,8 +623,11 @@ async function handleGoogleLogin() {
     await signInWithPopup(auth, googleProvider);
     notify('Sesión iniciada con Google.');
   } catch (error) {
+    if (error.code === 'auth/multi-factor-auth-required') {
+      redirectToProfile = true;
+      return sendSignInChallenge(error);
+    }
     redirectToProfile = false;
-    if (error.code === 'auth/multi-factor-auth-required') return sendSignInChallenge(error);
     notify(firebaseMessage(error));
   }
 }

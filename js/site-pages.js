@@ -173,6 +173,14 @@ function publicPage(content, title) {
   window.__setPublicAuthReminder?.(!window.__nsbCurrentUser);
   pageMain.innerHTML = content;
   document.title = `${title} | Niños Sin Barreras`;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  const localizedCurrentPath = window.NSB_I18N?.path(routePath()) || routePath();
+  if (canonical) canonical.href = `https://ninossinbarreras.vercel.app${localizedCurrentPath}`;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = `${title}: orientación, recursos y acompañamiento para familias en Niños Sin Barreras.`;
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.content = `${title} | Niños Sin Barreras`;
+  window.NSB_I18N?.applyShell();
   window.scrollTo(0, 0);
   updateActiveNav();
 }
@@ -246,6 +254,29 @@ function projectPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="/assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección. Su propuesta no es vender datos: es orientar con privacidad y conectar con apoyos confiables.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
 }
 
+function searchPage() {
+  const params = new URLSearchParams(window.location.search);
+  const query = String(params.get('q') || '').trim();
+  const normalized = query.toLocaleLowerCase('es-MX');
+  const resourceResults = Object.entries(resources).filter(([slug, resource]) => !normalized || `${slug} ${resource.title} ${resource.description}`.toLocaleLowerCase('es-MX').includes(normalized));
+  const exerciseResults = allExercises.filter((exercise) => !normalized || `${exercise.title} ${exercise.summary} ${exercise.type} ${exercise.resourceTitle}`.toLocaleLowerCase('es-MX').includes(normalized));
+  const results = `${resourceResults.map(([slug, resource]) => resourceCard(slug, resource)).join('')}${window.__nsbCurrentUser ? exerciseResults.map(exerciseCard).join('') : ''}`;
+  const visibleCount = resourceResults.length + (window.__nsbCurrentUser ? exerciseResults.length : 0);
+  const resultCopy = query ? `${visibleCount} coincidencias para “${escPage(query)}”` : 'Busca por tema, actividad o necesidad.';
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Buscar' }], eyebrow: 'BUSCAR EN LA PLATAFORMA', title: 'Encuentra una orientación útil', description: 'Escribe una palabra como emociones, rutinas, escuela o inclusión. Los ejercicios completos requieren una cuenta.', count: query ? `${visibleCount} resultados` : 'Biblioteca' })}<section class="page-section page-container search-page"><form class="site-search-form" role="search"><label for="site-search-input">¿Qué estás buscando?</label><div class="site-search-row"><input id="site-search-input" name="q" value="${escPage(query)}" placeholder="Ejemplo: rutinas, emociones, escuela" autocomplete="off"><button class="btn btn-primary" type="submit">Buscar <span>→</span></button></div></form><div class="search-result-heading"><div><span class="portal-eyebrow">RESULTADOS</span><h2>${resultCopy}</h2></div>${!window.__nsbCurrentUser && exerciseResults.length ? '<span class="search-lock-note">🔒 Inicia sesión para abrir ejercicios</span>' : ''}</div><div class="resource-hub-grid search-results-grid">${results || '<div class="empty-state"><h3>No encontramos ese tema todavía.</h3><p>Prueba con otra palabra o explora todas las secciones.</p><a class="btn btn-outline" href="/recursos">Ver recursos</a></div>'}</div></section>`, 'Buscar');
+}
+
+function legalPage(type) {
+  const pages = {
+    privacidad: { title: 'Aviso de privacidad', eyebrow: 'PRIVACIDAD Y CUIDADO', intro: 'Explicamos qué información se usa para personalizar tu espacio y cómo puedes pedir cambios o eliminación.', sections: [['Qué guardamos', 'La cuenta puede incluir nombre, correo, ciudad, temas de interés, etapa y respuestas de personalización. No pedimos expedientes, medicamentos ni diagnósticos detallados.'], ['Para qué se usa', 'Usamos esos datos para iniciar sesión, mostrar recomendaciones y permitir que administres tu perfil. No se deben vender datos de familias ni de menores.'], ['Tus opciones', 'Puedes cambiar tus respuestas desde Mi perfil y solicitar exportación o eliminación de tu cuenta. Si detectas un dato sensible, no lo publiques en el foro y repórtalo al equipo responsable.'], ['Límites importantes', 'Los recursos son educativos y no sustituyen una evaluación psicológica, médica, legal o de protección infantil. Ante peligro inmediato, contacta servicios de emergencia y protección de tu localidad.']] },
+    terminos: { title: 'Términos de uso', eyebrow: 'USO RESPONSABLE', intro: 'Reglas simples para que Niños Sin Barreras sea un espacio respetuoso, seguro y útil.', sections: [['Contenido educativo', 'La plataforma ofrece orientación general. No promete diagnósticos, tratamientos ni resultados específicos. Las decisiones de atención deben conversarse con profesionales acreditados.'], ['Comunidad', 'No publiques nombres completos, teléfonos, direcciones, expedientes, fotografías ni información que identifique a una niña, niño o adolescente. El contenido puede pasar por moderación.'], ['Colaboraciones', 'Los perfiles de especialistas, centros y organizaciones solo deben publicarse cuando existan procesos de verificación y responsables claros.'], ['Cambios y contacto', 'El proyecto puede actualizar sus contenidos, reglas y funcionalidades mientras valida su modelo con familias y profesionales.']] },
+    accesibilidad: { title: 'Accesibilidad', eyebrow: 'DISEÑADA PARA PARTICIPAR', intro: 'Trabajamos para que la información pueda encontrarse, entenderse y usarse desde distintos dispositivos y formas de interacción.', sections: [['Qué incluye', 'La navegación cuenta con enlace para saltar al contenido, migas de pan, estados de foco visibles, textos alternativos, estructura de encabezados y soporte para teclado.'], ['Preferencias', 'Puedes aumentar el zoom del navegador y activar la reducción de movimiento de tu sistema. Estamos incorporando más ajustes de contraste, lectura y lenguaje claro.'], ['Si algo no funciona', 'Anota la página, dispositivo y dificultad concreta. Esa información ayuda a priorizar una corrección accesible.']] }
+  };
+  const page = pages[type];
+  if (!page) return notFoundPage();
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: page.title }], eyebrow: page.eyebrow, title: page.title, description: page.intro })}<section class="page-section page-container legal-page"><div class="legal-copy">${page.sections.map(([heading, copy]) => `<section><h2>${heading}</h2><p>${copy}</p></section>`).join('')}<p class="legal-updated">Última revisión: 27 de noviembre de 2026 · Proyecto Niños Sin Barreras</p></div></section>`, page.title);
+}
+
 function authRequiredPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Mi perfil' }], eyebrow: 'ESPACIO PRIVADO', title: 'Tu perfil empieza con una cuenta', description: 'Inicia sesión o crea tu cuenta para guardar tus necesidades, recibir recomendaciones y administrar tu espacio personal.', count: 'Acceso protegido' })}<section class="page-section page-container auth-required-page"><div class="auth-required-card"><span class="auth-required-icon">🔔</span><div><span class="portal-eyebrow">PARA CONTINUAR</span><h2>Personaliza tu experiencia.</h2><p>Necesitamos identificar tu cuenta para proteger tus preferencias y no mezclar la información de distintas familias.</p><div class="auth-required-actions"><button class="btn btn-primary" data-action="open-login">Iniciar sesión <span>→</span></button><button class="btn btn-outline" data-action="open-register">Crear cuenta</button></div></div></div></section>`, 'Mi perfil');
 }
@@ -255,7 +286,7 @@ function notFoundPage() {
 }
 
 function routePath() {
-  const path = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
+  const path = window.NSB_I18N?.cleanPath(decodeURIComponent(window.location.pathname)) || decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
   return path || '/';
 }
 
@@ -280,18 +311,30 @@ function renderRoute() {
   if (path.startsWith('/ejercicios/')) return exerciseDetailPage(path.split('/')[2]);
   if (path === '/participa' || path === '/comunidad') return participatePage();
   if (path === '/proyecto') return projectPage();
+  if (path === '/buscar') return searchPage();
+  if (path === '/privacidad') return legalPage('privacidad');
+  if (path === '/terminos') return legalPage('terminos');
+  if (path === '/accesibilidad') return legalPage('accesibilidad');
   return notFoundPage();
 }
 
 const legacyRoutes = { '#inicio': '/', '#secciones': '/secciones', '#contenido': '/recursos', '#proyecto': '/proyecto', '#participa': '/participa', '#propuesta': '/secciones' };
 
 function navigate(path) {
-  if (path === routePath()) return;
-  window.history.pushState({}, '', path);
+  const target = window.NSB_I18N?.path(path) || path;
+  if (target === window.location.pathname) return;
+  window.history.pushState({}, '', target);
   renderRoute();
 }
 
 document.addEventListener('submit', (event) => {
+  if (event.target.matches('.site-search-form')) {
+    event.preventDefault();
+    const query = String(new FormData(event.target).get('q') || '').trim();
+    const searchPath = `/buscar${query ? `?q=${encodeURIComponent(query)}` : ''}`;
+    window.history.pushState({}, '', window.NSB_I18N?.path(searchPath) || searchPath);
+    return searchPage();
+  }
   if (event.target.id !== 'needs-form') return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -304,7 +347,8 @@ document.addEventListener('submit', (event) => {
   if (needs.length) params.set('necesidades', needs.join(','));
   if (conditions.length) params.set('condiciones', conditions.join(','));
   const query = params.toString();
-  window.history.pushState({}, '', `/recursos${query ? `?${query}` : ''}`);
+  const resourcesPath = `/recursos${query ? `?${query}` : ''}`;
+  window.history.pushState({}, '', window.NSB_I18N?.path(resourcesPath) || resourcesPath);
   resourcesPage();
   window.requestAnimationFrame(() => document.querySelector('#recommendation-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }, true);

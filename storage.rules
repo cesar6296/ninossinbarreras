@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isModerator() {
+      return signedIn() && (request.auth.token.admin == true || request.auth.token.moderator == true);
+    }
+
+    function validImage() {
+      return request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /users/{uid}/profile/{fileName} {
+      allow read: if owns(uid) || isModerator();
+      allow write: if owns(uid) && validImage();
+      allow delete: if owns(uid) || isModerator();
+    }
+
+    match /specialists/{uid}/{fileName} {
+      allow read: if owns(uid) || isModerator();
+      allow write: if owns(uid) && validImage();
+      allow delete: if owns(uid) || isModerator();
+    }
+
+    match /organizations/{organizationId}/{fileName} {
+      allow read: if isModerator();
+      allow write: if isModerator() && validImage();
+      allow delete: if isModerator();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

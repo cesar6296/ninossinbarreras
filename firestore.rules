@@ -10,15 +10,28 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isModerator() {
+      return signedIn() && (request.auth.token.admin == true || request.auth.token.moderator == true);
+    }
+
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     match /profiles/{uid} {
       allow read: if owns(uid);
 
       allow create, update: if owns(uid)
         && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly([
           'uid', 'displayName', 'email', 'role', 'city', 'interest',
           'preferences', 'childStage', 'needs', 'conditions',
-          'onboardingComplete', 'updatedAt'
+          'onboardingComplete', 'privacyConsentAt', 'privacyConsentVersion', 'updatedAt'
         ])
         && request.resource.data.preferences is list
         && request.resource.data.preferences.size() <= 4
@@ -26,16 +39,80 @@ service cloud.firestore {
         && request.resource.data.needs.size() <= 8
         && request.resource.data.conditions is list
         && request.resource.data.conditions.size() <= 3
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.role in ['familia', 'especialista', 'organizacion']
         && request.resource.data.city is string
-        && request.resource.data.interest is string;
+        && request.resource.data.city.size() <= 100
+        && request.resource.data.interest is string
+        && request.resource.data.interest.size() <= 1200;
 
       allow delete: if owns(uid);
     }
 
-    // Reserved for public, curated content if it is moved to Firestore later.
     match /publicResources/{resourceId} {
-      allow read: if true;
-      allow write: if false;
+      allow read: if resource.data.published == true;
+      allow write: if isModerator();
+    }
+
+    match /centers/{centerId} {
+      allow read: if resource.data.published == true && resource.data.approved == true;
+      allow create, update, delete: if isModerator();
+    }
+
+    match /specialists/{specialistId} {
+      allow read: if resource.data.published == true && resource.data.approved == true;
+      allow create, update, delete: if isModerator();
+    }
+
+    match /organizations/{organizationId} {
+      allow read: if resource.data.published == true && resource.data.approved == true;
+      allow create, update, delete: if isModerator();
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.status == 'published'
+        || isModerator()
+        || (signedIn() && resource.data.authorUid == request.auth.uid);
+
+      allow create: if verified()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'body', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 100
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 1
+        && request.resource.data.body.size() <= 2000;
+
+      allow update: if isModerator()
+        || (signedIn()
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt'])
+          && request.resource.data.body is string
+          && request.resource.data.body.size() <= 2000);
+
+      allow delete: if isModerator()
+        || (signedIn() && resource.data.authorUid == request.auth.uid && resource.data.status == 'pending');
+    }
+
+    match /reports/{reportId} {
+      allow create: if verified()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['reporterUid', 'targetId', 'targetType', 'reason', 'createdAt', 'status'])
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.status == 'open';
+      allow read: if isModerator() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow update: if isModerator();
+    }
+
+    match /notifications/{uid}/items/{notificationId} {
+      allow read: if owns(uid);
+      allow write: if isModerator();
     }
 
     // Never expose other collections by accident.

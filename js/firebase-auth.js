@@ -1,4 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -6,6 +7,7 @@ import {
   PhoneMultiFactorGenerator,
   RecaptchaVerifier,
   createUserWithEmailAndPassword,
+  deleteUser,
   getAuth,
   getMultiFactorResolver,
   multiFactor,
@@ -19,7 +21,7 @@ import {
   signOut,
   updateProfile
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { doc, getDoc, getFirestore, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { addDoc, collection, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = window.__FIREBASE_CONFIG__ || {
   apiKey: 'AIzaSyCW7L3cKX3kBoD9rJbFUd9Ah9GCSQpbprc',
@@ -28,10 +30,17 @@ const firebaseConfig = window.__FIREBASE_CONFIG__ || {
   storageBucket: 'children-sin-barreras.firebasestorage.app',
   messagingSenderId: '43645399725',
   appId: '1:43645399725:web:7bf611b14d6ce9eac4cc24',
-  measurementId: 'G-94BZEZS90C'
+  measurementId: 'G-94BZEZS90C',
+  appCheckSiteKey: ''
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
+if (firebaseConfig.appCheckSiteKey) {
+  initializeAppCheck(firebaseApp, {
+    provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey),
+    isTokenAutoRefreshEnabled: true
+  });
+}
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
@@ -230,6 +239,8 @@ function profileFromUser(user) {
     needs: Array.isArray(saved.needs) ? saved.needs : [],
     conditions: Array.isArray(saved.conditions) ? saved.conditions : [],
     onboardingComplete: Boolean(saved.onboardingComplete),
+    privacyConsentAt: saved.privacyConsentAt || '',
+    privacyConsentVersion: saved.privacyConsentVersion || '',
     firebaseUser: user
   };
 }
@@ -259,6 +270,60 @@ function renderSecurityCard() {
   `;
 }
 
+function renderAccountControls() {
+  const profilePanel = document.querySelector('#page-profile .dash-section');
+  if (!profilePanel || document.querySelector('#account-controls')) return;
+  const section = document.createElement('section');
+  section.id = 'account-controls';
+  section.className = 'account-controls';
+  section.innerHTML = `<div><span class="portal-eyebrow">TUS DATOS</span><h3>Administrar mi cuenta</h3><p>Descarga una copia de tus preferencias o elimina tu cuenta. La eliminación es permanente.</p></div><div class="account-control-actions"><button class="btn btn-outline" type="button" data-action="export-data">Descargar mis datos</button><button class="btn btn-danger" type="button" data-action="delete-account">Eliminar mi cuenta</button></div>`;
+  profilePanel.appendChild(section);
+}
+
+function exportAccountData() {
+  const user = auth.currentUser;
+  if (!user) return;
+  const profile = profileFromUser(user);
+  const exportData = { exportedAt: new Date().toISOString(), account: { uid: user.uid, email: user.email || '', displayName: user.displayName || '' }, profile: { ...profile, firebaseUser: undefined } };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ninos-sin-barreras-mis-datos.json';
+  link.click();
+  URL.revokeObjectURL(url);
+  notify('Descargamos una copia de tus datos.');
+}
+
+async function deleteAccount() {
+  const user = auth.currentUser;
+  if (!user) return;
+  if (!window.confirm('Esta acción eliminará tu cuenta y tu perfil guardado. ¿Quieres continuar?')) return;
+  try {
+    await deleteDoc(doc(db, 'profiles', user.uid));
+    localStorage.removeItem(`nsb-profile-${user.uid}`);
+    await deleteUser(user);
+    notify('Tu cuenta fue eliminada.');
+  } catch (error) {
+    notify(error.code === 'auth/requires-recent-login' ? 'Por seguridad, vuelve a iniciar sesión y repite la eliminación.' : firebaseMessage(error));
+  }
+}
+
+async function createModeratedPost() {
+  const user = auth.currentUser;
+  if (!user) return openLoginModal();
+  if (!user.emailVerified && !isGoogleUser(user)) return notify('Verifica tu correo antes de publicar en la comunidad.');
+  const body = window.prompt('Escribe tu publicación. No incluyas datos personales ni información médica identificable:');
+  if (!body || !body.trim()) return;
+  try {
+    await addDoc(collection(db, 'posts'), { authorUid: user.uid, authorName: user.displayName || user.email?.split('@')[0] || 'Miembro', body: body.trim(), status: 'pending', createdAt: serverTimestamp() });
+    document.querySelector('#forum-list')?.insertAdjacentHTML('afterbegin', `<div class="forum-post is-pending"><strong>${escapeUi(user.displayName || user.email?.split('@')[0] || 'Miembro')}</strong><p>${escapeUi(body.trim())}</p><small>Ahora · En revisión por moderación</small></div>`);
+    notify('Tu publicación quedó en revisión antes de hacerse visible.');
+  } catch (error) {
+    notify(firebaseMessage(error));
+  }
+}
+
 function profilePayload(user, profile) {
   return {
     uid: user.uid,
@@ -272,6 +337,8 @@ function profilePayload(user, profile) {
     needs: Array.isArray(profile.needs) ? profile.needs.slice(0, 8) : [],
     conditions: Array.isArray(profile.conditions) ? profile.conditions.slice(0, 3) : [],
     onboardingComplete: Boolean(profile.onboardingComplete),
+    privacyConsentAt: profile.privacyConsentAt || new Date().toISOString(),
+    privacyConsentVersion: profile.privacyConsentVersion || '2026-11-27',
     updatedAt: new Date().toISOString()
   };
 }
@@ -688,10 +755,26 @@ document.addEventListener('click', (event) => {
     event.stopImmediatePropagation();
     signOut(auth).then(() => notify('Has cerrado tu sesión.')).catch(() => notify('No pudimos cerrar la sesión.'));
   }
+  if (action === 'export-data') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return exportAccountData();
+  }
+  if (action === 'delete-account') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return deleteAccount();
+  }
+  if (action === 'new-post') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return createModeratedPost();
+  }
 }, true);
 
 window.addEventListener('nsb:dashboard', () => {
   renderSecurityCard();
+  renderAccountControls();
   renderProfileTopics();
   renderPersonalizedPanel();
   const profile = auth.currentUser ? profileFromUser(auth.currentUser) : null;

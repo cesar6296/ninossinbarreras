@@ -1,0 +1,12 @@
+{
+  "name": "Niños Sin Barreras",
+  "short_name": "Sin Barreras",
+  "description": "Orientación y recursos para familias.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f7",
+  "theme_color": "#12345b",
+  "icons": [{"src":"/assets/puente.png","sizes":"any","type":"image/png","purpose":"any"}]
+}

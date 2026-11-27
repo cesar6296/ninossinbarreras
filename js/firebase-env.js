@@ -5,5 +5,6 @@ window.__FIREBASE_CONFIG__ = {
   "storageBucket": "children-sin-barreras.firebasestorage.app",
   "messagingSenderId": "43645399725",
   "appId": "1:43645399725:web:7bf611b14d6ce9eac4cc24",
-  "measurementId": "G-94BZEZS90C"
+  "measurementId": "G-94BZEZS90C",
+  "appCheckSiteKey": ""
 };

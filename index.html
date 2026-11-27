@@ -1,20 +1,35 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/">
   <meta name="theme-color" content="#12345b">
   <meta name="description" content="Niños Sin Barreras: información, recursos, orientación y comunidad para acompañar a familias de niñas y niños con discapacidad o neurodivergencia.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Niños Sin Barreras">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Niños Sin Barreras">
+  <meta property="og:title" content="Niños Sin Barreras | Construyendo puentes, no muros">
+  <meta property="og:description" content="Orientación, ejercicios y redes de apoyo para familias.">
+  <meta property="og:url" content="https://ninossinbarreras.vercel.app/">
+  <meta property="og:image" content="https://ninossinbarreras.vercel.app/assets/logo-completo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Niños Sin Barreras | Construyendo puentes, no muros">
+  <meta name="twitter:description" content="Orientación, ejercicios y redes de apoyo para familias.">
+  <meta name="twitter:image" content="https://ninossinbarreras.vercel.app/assets/logo-completo.jpg">
+  <link rel="canonical" href="https://ninossinbarreras.vercel.app/">
+  <link rel="manifest" href="/site.webmanifest">
   <title>Niños Sin Barreras | Construyendo puentes, no muros</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/puente.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/css/styles.css">
   <style>.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#102f54;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;box-shadow:0 12px 30px #102f5433;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}</style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
   <div class="site-shell">
     <header class="public-header" id="public-header">
       <a class="brand" href="/" aria-label="Niños Sin Barreras, inicio">
@@ -22,16 +37,18 @@
         <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
       </a>
       <nav class="public-nav" aria-label="Navegación principal">
-        <a href="/">Inicio</a>
-        <a href="/secciones">Explorar</a>
-        <a href="/recursos">Recursos</a>
-        <a href="/proyecto">El proyecto</a>
-        <a href="/participa">Comunidad</a>
+        <a href="/" data-i18n="nav.home">Inicio</a>
+        <a href="/secciones" data-i18n="nav.explore">Explorar</a>
+        <a href="/recursos" data-i18n="nav.resources">Recursos</a>
+        <a href="/proyecto" data-i18n="nav.project">El proyecto</a>
+        <a href="/participa" data-i18n="nav.community">Comunidad</a>
+        <a href="/buscar" data-i18n="nav.search">Buscar</a>
       </nav>
       <div class="header-actions" id="header-actions">
         <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
         <button class="btn btn-primary" data-action="open-register">Crear cuenta <span aria-hidden="true">↗</span></button>
       </div>
+      <label class="locale-switcher"><span class="sr-only" data-i18n="locale.label">Idioma</span><select id="locale-switcher" aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select></label>
       <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú">☰</button>
     </header>
 
@@ -44,7 +61,7 @@
           <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
         </a>
         <p>Un espacio para acompañar a las familias, compartir conocimiento y acercar oportunidades.</p>
-        <div class="footer-links"><a href="/proyecto">El proyecto</a><a href="/participa">Alianzas</a><button data-action="open-login">Acceso a la comunidad</button></div>
+        <div class="footer-links"><a href="/proyecto" data-i18n="footer.project">El proyecto</a><a href="/participa" data-i18n="footer.partners">Alianzas</a><a href="/privacidad" data-i18n="footer.privacy">Privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos</a><a href="/accesibilidad" data-i18n="footer.accessibility">Accesibilidad</a><button data-action="open-login" data-i18n="footer.login">Acceso a la comunidad</button></div>
       </div>
       <div class="footer-bottom"><span>© 2026 Niños Sin Barrera · Proyecto en desarrollo</span><span>La información de la plataforma no sustituye la valoración de profesionales.</span></div>
     </footer>
@@ -120,9 +137,21 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-  <script src="/firebase-env.js"></script>
-  <script type="module" src="site-pages.js"></script>
-  <script type="module" src="firebase-auth.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"WebSite",
+    "name":"Niños Sin Barreras",
+    "url":"https://ninossinbarreras.vercel.app/",
+    "description":"Orientación, recursos y redes de apoyo para familias.",
+    "inLanguage":"es-MX",
+    "potentialAction":{"@type":"SearchAction","target":"https://ninossinbarreras.vercel.app/buscar?q={search_term_string}","query-input":"required name=search_term_string"}
+  }
+  </script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/firebase-env.js"></script>
+  <script type="module" src="/js/site-pages.js"></script>
+  <script type="module" src="/js/firebase-auth.js"></script>
 </body>
 </html>

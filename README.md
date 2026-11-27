@@ -18,7 +18,7 @@ La interfaz usa Firebase Authentication para:
 
 - correo y contraseña;
 - inicio de sesión y registro con Google;
-- verificación del correo al crear una cuenta;
+- envío de verificación del correo al crear una cuenta;
 - recuperación de contraseña por correo;
 - verificación en dos pasos por SMS, tanto para activarla desde el perfil como para completar el inicio de sesión.
 
@@ -66,8 +66,8 @@ python3 -m http.server 4173
 
 Después abre `http://localhost:4173` y prueba:
 
-1. Crear cuenta: verifica el correo recibido.
-2. Iniciar sesión o entrar con Google.
+1. Crear cuenta: se abre el perfil de inmediato y se envía un correo de verificación.
+2. Iniciar sesión o entrar con Google; al autenticarse se ocultan los controles de acceso público.
 3. Ir a **Mi perfil** y activar la verificación en dos pasos.
 4. Cerrar sesión y volver a entrar para recibir el código SMS.
 5. Usar **¿Olvidaste tu contraseña?** desde el formulario de acceso.

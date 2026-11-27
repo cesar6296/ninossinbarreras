@@ -253,7 +253,6 @@ function routePath() {
 function renderRoute() {
   const path = routePath();
   if (path === '/' || path === '/index.html') {
-    if (window.__nsbCurrentUser) return window.__renderNsbDashboard?.('overview');
     if (typeof window.landing === 'function') window.landing();
     document.title = 'Niños Sin Barreras | Construyendo puentes, no muros';
     publicHeader.hidden = false;

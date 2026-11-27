@@ -570,11 +570,7 @@ async function handleLogin(event) {
   try {
     pendingVerification = true;
     const credential = await signInWithEmailAndPassword(auth, email, password);
-    if (!credential.user.emailVerified) {
-      pendingVerification = false;
-      await signOut(auth);
-      return notify('Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
-    }
+    if (!credential.user.emailVerified) notify('Revisa tu correo para completar la verificación de tu cuenta.');
     pendingVerification = false;
     redirectToProfile = true;
     window.history.replaceState({}, '', '/mi-perfil');
@@ -605,10 +601,12 @@ async function handleRegister(event) {
     await updateProfile(credential.user, { displayName: name });
     await sendEmailVerification(credential.user);
     await saveProfileForUser(credential.user, { role, onboardingComplete: false });
-    await signOut(auth);
     pendingVerification = false;
-    openLoginModal();
-    notify('Cuenta creada. Revisa tu correo para verificarla antes de entrar.');
+    redirectToProfile = true;
+    window.history.replaceState({}, '', '/mi-perfil');
+    const profile = await loadCloudProfile(credential.user);
+    window.__setNsbUser(profile);
+    notify('Cuenta creada. Te enviamos un correo para verificarla y proteger mejor tu cuenta.');
   } catch (error) {
     pendingVerification = false;
     if (auth.currentUser) await signOut(auth);
@@ -707,10 +705,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   if (pendingVerification) return;
-  if (!user.emailVerified && !isGoogleUser(user)) {
-    signOut(auth);
-    return notify('Verifica tu correo electrónico antes de entrar.');
-  }
+  if (!user.emailVerified && !isGoogleUser(user)) notify('Revisa tu correo para completar la verificación de tu cuenta.');
   if (redirectToProfile) {
     window.history.replaceState({}, '', '/mi-perfil');
     redirectToProfile = false;

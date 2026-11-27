@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Rutinas y hábitos</title><desc id="desc">Ilustración abstracta de una secuencia de actividades.</desc>
+  <rect width="640" height="360" rx="32" fill="#fff7eb"/>
+  <path d="M92 278h456" stroke="#f28b00" stroke-width="8" stroke-linecap="round" opacity=".25"/>
+  <rect x="100" y="92" width="126" height="142" rx="20" fill="#fff" stroke="#f28b00" stroke-width="4"/>
+  <rect x="257" y="71" width="126" height="163" rx="20" fill="#fff" stroke="#08a6a8" stroke-width="4"/>
+  <rect x="414" y="110" width="126" height="124" rx="20" fill="#fff" stroke="#6d3ba7" stroke-width="4"/>
+  <circle cx="163" cy="135" r="24" fill="#ffc300"/><path d="M146 178h34M146 193h48" stroke="#8b9699" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="320" cy="116" r="24" fill="#08a6a8"/><path d="m307 116 10 10 20-25" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M293 171h51M293 188h36" stroke="#8b9699" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="477" cy="151" r="24" fill="#e82761"/><path d="M462 151h30M477 136v30" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M450 194h54" stroke="#8b9699" stroke-width="8" stroke-linecap="round"/>
+  <path d="M226 163h26M383 163h26" stroke="#17191d" stroke-width="7" stroke-linecap="round"/><path d="m240 153 12 10-12 10M397 153l12 10-12 10" fill="none" stroke="#17191d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

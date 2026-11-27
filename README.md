@@ -24,6 +24,24 @@ La interfaz usa Firebase Authentication para:
 
 Después del primer acceso, la persona completa un perfil inicial con la etapa, las necesidades de apoyo, las condiciones que desea considerar y sus temas de interés. Esos datos pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel. La página pública **/recursos** también tiene un formulario de orientación: permite recibir un punto de partida sin obligar a crear una cuenta.
 
+Después de iniciar sesión, la aplicación dirige a `/mi-perfil`. Esa ruta muestra el perfil solamente cuando existe una sesión activa; si no, presenta el aviso para crear una cuenta o iniciar sesión.
+
+## Variables de Vercel
+
+En Vercel abre **Settings > Environment Variables** y agrega estas variables para `Production`, `Preview` y `Development`:
+
+```text
+FIREBASE_API_KEY=AIzaSyCW7L3cKX3kBoD9rJbFUd9Ah9GCSQpbprc
+FIREBASE_AUTH_DOMAIN=children-sin-barreras.firebaseapp.com
+FIREBASE_PROJECT_ID=children-sin-barreras
+FIREBASE_STORAGE_BUCKET=children-sin-barreras.firebasestorage.app
+FIREBASE_MESSAGING_SENDER_ID=43645399725
+FIREBASE_APP_ID=1:43645399725:web:7bf611b14d6ce9eac4cc24
+FIREBASE_MEASUREMENT_ID=G-94BZEZS90C
+```
+
+Son identificadores públicos de la aplicación web; no agregues claves privadas de Firebase, cuentas de servicio ni `private_key`. `build.mjs` genera `firebase-env.js` durante el despliegue. Si no agregas las variables, el proyecto conserva la configuración pública de respaldo para desarrollo.
+
 Para que el segundo factor funcione en producción, hay que habilitar **SMS Multi-factor Authentication** en Firebase Authentication y actualizar el proyecto a Identity Platform, tal como indica la consola. También deben mantenerse autorizados `localhost` y `ninossinbarreras.vercel.app`.
 
 ## Perfil, privacidad y Firestore
@@ -64,8 +82,11 @@ Después abre `http://localhost:4173` y prueba:
 - `/ejercicios/semaforo-de-emociones` y otras rutas de ejercicio: instrucciones paso a paso.
 - `/participa`: familias, especialistas, organizaciones y comunidad.
 - `/proyecto`: explicación del proyecto y resumen de su modelo.
+- `/mi-perfil`: perfil privado después de iniciar sesión.
 
 `vercel.json` incluye las reglas para que estas rutas carguen `index.html` cuando alguien entra directamente desde la barra del navegador.
+
+Nota: `python3 -m http.server` sirve los archivos, pero no hace rewrites de SPA para una ruta escrita directamente como `/mi-perfil`; desde la portada sí puedes navegar internamente. En Vercel, `vercel.json` resuelve las rutas directas.
 
 ## Pendientes antes de producción
 

@@ -48,6 +48,13 @@
       </div>
       <div class="footer-bottom"><span>© 2026 Niños Sin Barrera · Proyecto en desarrollo</span><span>La información de la plataforma no sustituye la valoración de profesionales.</span></div>
     </footer>
+
+  <aside class="auth-reminder" id="auth-reminder" hidden aria-live="polite">
+    <span class="auth-reminder-bell" aria-hidden="true">🔔</span>
+    <div><strong>Desbloquea todas las funciones</strong><p>Crea una cuenta o inicia sesión para guardar tus temas, consultar tu perfil y personalizar tus recomendaciones.</p></div>
+    <div class="auth-reminder-actions"><button class="btn btn-primary" type="button" data-action="open-register">Crear cuenta</button><button class="btn btn-quiet" type="button" data-action="open-login">Iniciar sesión</button></div>
+    <button class="auth-reminder-close" type="button" data-action="dismiss-auth-reminder" aria-label="Cerrar aviso">×</button>
+  </aside>
   </div>
 
   <div class="modal-backdrop" id="modal-backdrop" hidden>
@@ -82,7 +89,7 @@
           <label>Correo electrónico<input type="email" name="email" placeholder="tunombre@correo.com" autocomplete="email" required></label>
           <label>¿Cómo participarás?<select name="role" required><option value="familia">Soy mamá, papá o tutor/a</option><option value="especialista">Soy profesional o especialista</option><option value="organizacion">Represento una organización o centro</option></select></label>
           <label>Contraseña<input type="password" name="password" placeholder="Crea una contraseña segura" autocomplete="new-password" minlength="6" required></label>
-          <label class="check-label terms"><input type="checkbox" required><span>He leído el aviso de privacidad del prototipo y acepto continuar.</span></label>
+          <label class="check-label terms"><input type="checkbox" required><span>He leído el aviso de privacidad y acepto continuar.</span></label>
           <button class="btn btn-primary btn-full" type="submit">Crear mi cuenta <span>→</span></button>
           <p class="auth-note">Te enviaremos un correo para verificar tu cuenta. No incluyas diagnósticos ni información médica de menores.</p>
         </form>
@@ -100,20 +107,21 @@
   <div class="modal-backdrop" id="onboarding-backdrop" hidden>
     <section class="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
       <div class="onboarding-topline"><span class="portal-eyebrow">TU ESPACIO PERSONAL</span><span class="onboarding-step">01 / 01</span></div>
-      <div class="onboarding-heading"><h2 id="onboarding-title">Cuéntanos qué necesitas acompañar</h2><p>Así podremos mostrarte materiales y ejercicios más útiles para tu familia. Podrás cambiar tus temas después desde <b>Mi perfil</b>.</p></div>
+      <div class="onboarding-heading"><h2 id="onboarding-title">Cuéntanos qué necesitas acompañar</h2><p>Antes de entrar a tu espacio, elige al menos un tema o necesidad. Así podremos mostrarte materiales y ejercicios más útiles para tu familia. Podrás cambiar tus respuestas después desde <b>Mi perfil</b>.</p></div>
       <form id="onboarding-form" class="onboarding-form">
-        <div class="onboarding-field"><label class="field-title">¿Qué temas te interesan?</label><p class="field-help">Elige hasta cuatro para empezar.</p><div id="onboarding-topics" class="topic-options"></div></div>
+        <div class="onboarding-field"><label class="field-title">¿Qué temas te interesan?</label><p class="field-help">Elige hasta cuatro para empezar. También puedes seleccionar una necesidad abajo.</p><div id="onboarding-topics" class="topic-options"></div></div>
         <div class="onboarding-field"><label class="field-title">¿Qué necesidad quieres acompañar ahora?</label><p class="field-help">Puedes elegir varias y cambiarlo más adelante.</p><div id="onboarding-needs" class="topic-options compact-topic-options"></div></div>
         <div class="onboarding-field"><label class="field-title">¿Hay alguna condición o diagnóstico que quieras indicar?</label><p class="field-help">Es opcional. No escribas expedientes, medicamentos ni detalles médicos.</p><div id="onboarding-conditions" class="topic-options compact-topic-options"></div></div>
         <label class="onboarding-field"><span class="field-title">¿Qué etapa describe mejor a tu niña, niño o adolescente?</span><span class="field-help">Esto nos ayuda a ordenar las recomendaciones.</span><select name="childStage"><option value="">Prefiero no indicarlo</option><option value="primera-infancia">Primera infancia · 0 a 5 años</option><option value="ninez">Niñez · 6 a 11 años</option><option value="adolescencia">Adolescencia · 12 a 17 años</option></select></label>
         <p class="onboarding-note">Si eliges un tema de seguridad o posible maltrato, te mostraremos orientación para buscar apoyo profesional. Esta plataforma no sustituye una evaluación psicológica.</p>
-        <div class="onboarding-actions"><button class="btn btn-quiet" type="button" data-action="skip-onboarding">Ahora no</button><button class="btn btn-primary" type="submit">Personalizar mi espacio <span>→</span></button></div>
+        <div class="onboarding-actions"><button class="btn btn-primary" type="submit">Continuar a mi perfil <span>→</span></button></div>
       </form>
     </section>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script src="/firebase-env.js"></script>
   <script type="module" src="site-pages.js"></script>
   <script type="module" src="firebase-auth.js"></script>
 </body>

@@ -170,6 +170,7 @@ function pageHero({ crumbs, eyebrow, title, description, count, accent = 'teal' 
 function publicPage(content, title) {
   publicHeader.hidden = false;
   publicFooter.hidden = false;
+  window.__setPublicAuthReminder?.(!window.__nsbCurrentUser);
   pageMain.innerHTML = content;
   document.title = `${title} | Niños Sin Barreras`;
   window.scrollTo(0, 0);
@@ -191,7 +192,8 @@ function normalizeLandingLinks() {
 }
 
 function resourceCard(slug, resource) {
-  return `<a class="resource-hub-card resource-accent-${resource.accent}" href="/recursos/${slug}"><span class="resource-card-icon">✳</span><span class="resource-card-count">${resource.count} ejercicios</span><h3>${resource.title}</h3><p>${resource.description}</p><span class="resource-card-link">Explorar tema <b>→</b></span></a>`;
+  const art = resource.art || (resource.accent === 'orange' ? 'illustration-rutinas.svg' : resource.accent === 'violet' ? 'illustration-inclusion.svg' : 'illustration-emociones.svg');
+  return `<a class="resource-hub-card resource-accent-${resource.accent}" href="/recursos/${slug}"><img class="resource-card-art" src="/assets/${art}" alt="Ilustración de ${resource.title}"><span class="resource-card-icon">✳</span><span class="resource-card-count">${resource.count} ejercicios</span><h3>${resource.title}</h3><p>${resource.description}</p><span class="resource-card-link">Explorar tema <b>→</b></span></a>`;
 }
 
 function exerciseCard(exercise) {
@@ -235,6 +237,10 @@ function projectPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="/assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección. Su propuesta no es vender datos: es orientar con privacidad y conectar con apoyos confiables.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
 }
 
+function authRequiredPage() {
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Mi perfil' }], eyebrow: 'ESPACIO PRIVADO', title: 'Tu perfil empieza con una cuenta', description: 'Inicia sesión o crea tu cuenta para guardar tus necesidades, recibir recomendaciones y administrar tu espacio personal.', count: 'Acceso protegido' })}<section class="page-section page-container auth-required-page"><div class="auth-required-card"><span class="auth-required-icon">🔔</span><div><span class="portal-eyebrow">PARA CONTINUAR</span><h2>Personaliza tu experiencia.</h2><p>Necesitamos identificar tu cuenta para proteger tus preferencias y no mezclar la información de distintas familias.</p><div class="auth-required-actions"><button class="btn btn-primary" data-action="open-login">Iniciar sesión <span>→</span></button><button class="btn btn-outline" data-action="open-register">Crear cuenta</button></div></div></div></section>`, 'Mi perfil');
+}
+
 function notFoundPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Página no encontrada' }], eyebrow: '404', title: 'Este puente todavía no está construido', description: 'La página que buscas no existe o se movió de lugar.' })}<section class="page-section page-container not-found"><a class="btn btn-primary" href="/">Volver al inicio <span>→</span></a></section>`, 'Página no encontrada');
 }
@@ -247,6 +253,7 @@ function routePath() {
 function renderRoute() {
   const path = routePath();
   if (path === '/' || path === '/index.html') {
+    if (window.__nsbCurrentUser) return window.__renderNsbDashboard?.('overview');
     if (typeof window.landing === 'function') window.landing();
     document.title = 'Niños Sin Barreras | Construyendo puentes, no muros';
     publicHeader.hidden = false;
@@ -256,6 +263,10 @@ function renderRoute() {
     return;
   }
   if (path === '/secciones') return sectionsPage();
+  if (path === '/mi-perfil') {
+    if (window.__nsbCurrentUser) return window.__renderNsbDashboard?.('profile');
+    return authRequiredPage();
+  }
   if (path === '/recursos') return resourcesPage();
   if (path.startsWith('/recursos/')) return resourceDetailPage(path.split('/')[2]);
   if (path.startsWith('/ejercicios/')) return exerciseDetailPage(path.split('/')[2]);

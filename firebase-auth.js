@@ -21,7 +21,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { doc, getDoc, getFirestore, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-const firebaseConfig = {
+const firebaseConfig = window.__FIREBASE_CONFIG__ || {
   apiKey: 'AIzaSyCW7L3cKX3kBoD9rJbFUd9Ah9GCSQpbprc',
   authDomain: 'children-sin-barreras.firebaseapp.com',
   projectId: 'children-sin-barreras',
@@ -43,6 +43,7 @@ const securityContent = document.querySelector('#security-content');
 const onboardingBackdrop = document.querySelector('#onboarding-backdrop');
 const onboardingTopics = document.querySelector('#onboarding-topics');
 let pendingVerification = false;
+let redirectToProfile = false;
 let recaptchaVerifier = null;
 let mfaState = null;
 
@@ -132,6 +133,18 @@ const recommendations = {
     { tag: 'BIENESTAR FAMILIAR', title: 'Pausa para quien cuida', description: 'Un ejercicio breve para reconocer tus propias necesidades sin culpa.' },
     { tag: 'REDES DE APOYO', title: 'No tienes que hacerlo todo sola', description: 'Ideas para pedir apoyo concreto a familiares, amistades o profesionales.' }
   ]
+};
+
+const recommendationRoutes = {
+  'Semáforo de emociones': '/ejercicios/semaforo-de-emociones',
+  'Rueda de la calma': '/ejercicios/rueda-de-la-calma',
+  'Límites que cuidan': '/ejercicios/limites-que-cuidan',
+  'Escuchar con atención': '/ejercicios/escuchar-sin-resolver',
+  'Mi rutina visual': '/ejercicios/mi-rutina-visual',
+  'Apoyos para participar': '/ejercicios/mapa-de-apoyos',
+  'Preparar una reunión escolar': '/ejercicios/preparar-una-reunion-escolar',
+  'Reconocer señales de maltrato psicológico': '/recursos/seguridad-emocional',
+  'Pausa para quien cuida': '/ejercicios/pausa-de-tres-minutos'
 };
 
 function notify(message) {
@@ -313,6 +326,7 @@ function compactOptionsMarkup(options, selected = [], prefix = 'option') {
 function openOnboarding(user) {
   if (!onboardingBackdrop || !onboardingTopics || !user) return;
   const profile = profileFromUser(user);
+  onboardingBackdrop.classList.toggle('is-required', !profile.onboardingComplete);
   onboardingTopics.innerHTML = topicOptionsMarkup(profile.preferences, 'onboarding-topic');
   const needsContainer = document.querySelector('#onboarding-needs');
   const conditionsContainer = document.querySelector('#onboarding-conditions');
@@ -324,7 +338,10 @@ function openOnboarding(user) {
 }
 
 function closeOnboarding() {
-  if (onboardingBackdrop) onboardingBackdrop.hidden = true;
+  if (onboardingBackdrop) {
+    onboardingBackdrop.hidden = true;
+    onboardingBackdrop.classList.remove('is-required');
+  }
 }
 
 async function completeOnboarding(event) {
@@ -334,11 +351,13 @@ async function completeOnboarding(event) {
   if (!user) return closeOnboarding();
   const form = event.currentTarget;
   const preferences = [...form.querySelectorAll('input[name="preferences"]:checked')].map((input) => input.value);
+  const needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value).slice(0, 8);
   if (preferences.length > 4) return notify('Elige hasta cuatro temas para comenzar.');
+  if (!preferences.length && !needs.length) return notify('Selecciona al menos un tema o una necesidad para personalizar tu espacio.');
   const profile = profileFromUser(user);
   profile.preferences = preferences;
   profile.childStage = String(new FormData(form).get('childStage') || '');
-  profile.needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value).slice(0, 8);
+  profile.needs = needs;
   profile.conditions = [...form.querySelectorAll('input[name="conditions"]:checked')].map((input) => input.value).filter((value) => value !== 'no-se').slice(0, 3);
   profile.onboardingComplete = true;
   await saveProfileForUser(user, profile);
@@ -380,7 +399,7 @@ function renderPersonalizedPanel() {
   const selectedTopics = interestTopics.filter((topic) => selectedTopicIds.includes(topic.id));
   const items = selectedTopics.flatMap((topic) => (recommendations[topic.id] || []).map((item) => ({ ...item, sensitive: item.sensitive || topic.sensitive })));
   const pills = selectedTopics.map((topic) => `<span class="topic-pill ${topic.sensitive ? 'sensitive' : ''}">${topic.label}</span>`).join('');
-  const cards = items.length ? items.slice(0, 6).map((item) => `<article class="recommendation-card ${item.sensitive ? 'sensitive' : ''}"><span class="tag">${item.tag}</span><h4>${item.title}</h4><p>${item.description}</p><button class="resource-action" type="button" data-action="resource-info" data-title="${escapeUi(item.title)}">Ver orientación →</button></article>`).join('') : `<div class="recommendation-empty"><p>Aún no has elegido temas. Personaliza tu espacio para recibir recomendaciones más útiles.</p><button class="btn btn-outline" type="button" data-action="open-onboarding">Elegir mis temas</button></div>`;
+  const cards = items.length ? items.slice(0, 6).map((item) => `<article class="recommendation-card ${item.sensitive ? 'sensitive' : ''}"><span class="tag">${item.tag}</span><h4>${item.title}</h4><p>${item.description}</p><a class="resource-action" href="${recommendationRoutes[item.title] || '/recursos'}">Abrir contenido →</a></article>`).join('') : `<div class="recommendation-empty"><p>Aún no has elegido temas. Personaliza tu espacio para recibir recomendaciones más útiles.</p><button class="btn btn-outline" type="button" data-action="open-onboarding">Elegir mis temas</button></div>`;
   const section = document.createElement('section');
   section.id = 'personalized-section';
   section.className = 'dash-section personalized-section';
@@ -557,12 +576,17 @@ async function handleLogin(event) {
       return notify('Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
     }
     pendingVerification = false;
+    redirectToProfile = true;
+    window.history.replaceState({}, '', '/mi-perfil');
     const profile = await loadCloudProfile(credential.user);
     window.__setNsbUser(profile);
     notify('Sesión iniciada correctamente.');
   } catch (error) {
     pendingVerification = false;
-    if (error.code === 'auth/multi-factor-auth-required') return sendSignInChallenge(error);
+    if (error.code === 'auth/multi-factor-auth-required') {
+      redirectToProfile = true;
+      return sendSignInChallenge(error);
+    }
     notify(firebaseMessage(error));
   }
 }
@@ -595,9 +619,11 @@ async function handleRegister(event) {
 async function handleGoogleLogin() {
   try {
     pendingVerification = false;
+    redirectToProfile = true;
     await signInWithPopup(auth, googleProvider);
     notify('Sesión iniciada con Google.');
   } catch (error) {
+    redirectToProfile = false;
     if (error.code === 'auth/multi-factor-auth-required') return sendSignInChallenge(error);
     notify(firebaseMessage(error));
   }
@@ -667,7 +693,8 @@ window.addEventListener('nsb:dashboard', () => {
   renderSecurityCard();
   renderProfileTopics();
   renderPersonalizedPanel();
-  if (auth.currentUser && !profileFromUser(auth.currentUser).onboardingComplete) openOnboarding(auth.currentUser);
+  const profile = auth.currentUser ? profileFromUser(auth.currentUser) : null;
+  if (auth.currentUser && (!profile.onboardingComplete || (!profile.preferences.length && !profile.needs.length))) openOnboarding(auth.currentUser);
 });
 
 onAuthStateChanged(auth, async (user) => {
@@ -680,6 +707,10 @@ onAuthStateChanged(auth, async (user) => {
   if (!user.emailVerified && !isGoogleUser(user)) {
     signOut(auth);
     return notify('Verifica tu correo electrónico antes de entrar.');
+  }
+  if (redirectToProfile) {
+    window.history.replaceState({}, '', '/mi-perfil');
+    redirectToProfile = false;
   }
   const profile = await loadCloudProfile(user);
   window.__setNsbUser(profile);

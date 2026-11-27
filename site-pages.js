@@ -89,6 +89,74 @@ const resources = {
   }
 };
 
+const intakeNeeds = [
+  { id: 'emociones', label: 'Emociones y conducta' },
+  { id: 'comunicacion', label: 'Comunicación y lenguaje' },
+  { id: 'rutinas', label: 'Rutinas y autonomía' },
+  { id: 'escuela', label: 'Escuela y aprendizaje' },
+  { id: 'neurodiversidad', label: 'Inclusión y participación' },
+  { id: 'crianza', label: 'Crianza y límites' },
+  { id: 'seguridad', label: 'Seguridad emocional' },
+  { id: 'cuidado', label: 'Bienestar de quien cuida' }
+];
+
+const intakeConditions = [
+  { id: 'autismo', label: 'Autismo o espectro autista' },
+  { id: 'sindrome-down', label: 'Síndrome de Down' },
+  { id: 'tdah', label: 'TDAH' },
+  { id: 'discapacidad-auditiva', label: 'Discapacidad auditiva' },
+  { id: 'discapacidad-motora', label: 'Discapacidad motora' },
+  { id: 'dificultades-aprendizaje', label: 'Dificultades de aprendizaje o comunicación' },
+  { id: 'no-se', label: 'Aún no tengo un diagnóstico confirmado' }
+];
+
+const conditionRecommendations = {
+  autismo: ['neurodiversidad-e-inclusion', 'rutinas-y-habitos', 'comunicacion-familiar'],
+  'sindrome-down': ['comunicacion-familiar', 'rutinas-y-habitos', 'desarrollo-emocional'],
+  tdah: ['rutinas-y-habitos', 'desarrollo-emocional', 'escuela-y-aprendizaje'],
+  'discapacidad-auditiva': ['comunicacion-familiar', 'escuela-y-aprendizaje'],
+  'discapacidad-motora': ['rutinas-y-habitos', 'escuela-y-aprendizaje'],
+  'dificultades-aprendizaje': ['escuela-y-aprendizaje', 'rutinas-y-habitos'],
+  'no-se': []
+};
+
+const needRecommendations = {
+  emociones: ['desarrollo-emocional'],
+  comunicacion: ['comunicacion-familiar'],
+  rutinas: ['rutinas-y-habitos'],
+  escuela: ['escuela-y-aprendizaje'],
+  neurodiversidad: ['neurodiversidad-e-inclusion'],
+  crianza: ['crianza-respetuosa'],
+  seguridad: ['seguridad-emocional'],
+  cuidado: ['bienestar-de-quien-cuida']
+};
+
+function intakeOptions(options, name, selected = []) {
+  return options.map((option) => `<label class="intake-option"><input type="checkbox" name="${name}" value="${option.id}" ${selected.includes(option.id) ? 'checked' : ''}><span>${option.label}</span></label>`).join('');
+}
+
+function intakeSelection() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    stage: params.get('etapa') || '',
+    needs: (params.get('necesidades') || '').split(',').filter(Boolean),
+    conditions: (params.get('condiciones') || '').split(',').filter(Boolean)
+  };
+}
+
+function intakeForm() {
+  const selected = intakeSelection();
+  return `<section class="intake-section"><div class="page-container intake-panel"><div class="intake-copy"><span class="portal-eyebrow">ORIENTACIÓN PERSONALIZADA</span><h2>Cuéntanos qué necesitas acompañar.</h2><p>Responde estas preguntas para ordenar los recursos que podrían ser más útiles para tu familia. No es un diagnóstico y no reemplaza una evaluación profesional.</p><span class="intake-step"><b>1</b> Responde con lo que sabes hoy</span><span class="intake-step"><b>2</b> Recibe un punto de partida</span><span class="intake-step"><b>3</b> Ajusta tus temas cuando quieras</span></div><form id="needs-form" class="intake-form"><label class="intake-label">Etapa de la niña o niño<select name="stage"><option value="">Selecciona una opción</option><option value="0-3" ${selected.stage === '0-3' ? 'selected' : ''}>0 a 3 años</option><option value="4-6" ${selected.stage === '4-6' ? 'selected' : ''}>4 a 6 años</option><option value="7-12" ${selected.stage === '7-12' ? 'selected' : ''}>7 a 12 años</option><option value="13-17" ${selected.stage === '13-17' ? 'selected' : ''}>13 a 17 años</option><option value="adulta" ${selected.stage === 'adulta' ? 'selected' : ''}>Persona joven o adulta</option></select></label><fieldset><legend>¿Qué te gustaría acompañar?</legend><div class="intake-options">${intakeOptions(intakeNeeds, 'needs', selected.needs)}</div></fieldset><fieldset><legend>¿Hay alguna condición o diagnóstico que quieras considerar?</legend><p class="intake-help">Es opcional. Si todavía no hay certeza, elige “Aún no tengo un diagnóstico confirmado”.</p><div class="intake-options">${intakeOptions(intakeConditions, 'conditions', selected.conditions)}</div></fieldset><button class="btn btn-primary intake-submit" type="submit">Mostrar recomendaciones <span>→</span></button><p class="intake-privacy">Cuidamos la privacidad: para explorar sin cuenta no pedimos nombre, correo ni expediente médico.</p></form></div></section>`;
+}
+
+function intakeRecommendations() {
+  const selected = intakeSelection();
+  if (!selected.needs.length && !selected.conditions.length) return '';
+  const slugs = [...selected.needs.flatMap((need) => needRecommendations[need] || []), ...selected.conditions.flatMap((condition) => conditionRecommendations[condition] || [])].filter((slug, index, list) => list.indexOf(slug) === index).slice(0, 6);
+  const cards = slugs.map((slug) => resources[slug] ? resourceCard(slug, resources[slug]) : '').join('');
+  return `<section id="recommendation-results" class="recommendation-results page-container"><div class="section-intro"><span class="portal-eyebrow">TU PUNTO DE PARTIDA</span><h2>Estos temas pueden ayudarte a comenzar.</h2><p>La selección se basa en tus respuestas. Léela como una orientación inicial y confirma cualquier preocupación con una psicóloga, psicólogo u otro profesional adecuado.</p></div><div class="resource-hub-grid">${cards}</div><div class="recommendation-note"><strong>Importante:</strong> estos recursos son educativos y no determinan un diagnóstico. Si hay riesgo, violencia o peligro inmediato, busca ayuda profesional y servicios de emergencia de tu localidad.</div></section>`;
+}
+
 const allExercises = Object.values(resources).flatMap((resource) => resource.exercises.map((exercise) => ({ ...exercise, resourceTitle: resource.title, resourceSlug: Object.keys(resources).find((key) => resources[key] === resource), accent: resource.accent })));
 
 function breadcrumbs(items) {
@@ -141,7 +209,7 @@ function sectionsPage() {
 }
 
 function resourcesPage() {
-  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Recursos' }], eyebrow: 'BIBLIOTECA PARA FAMILIAS', title: 'Recursos para acompañar', description: 'Explora ejercicios guiados, actividades lúdicas y herramientas para conversar con tu familia.', count: `${Object.values(resources).reduce((total, resource) => total + resource.count, 0)} ejercicios` })}<section class="page-section page-container"><div class="resource-filter-row"><span class="filter-label">EXPLORA POR TEMA</span><a class="filter-pill active" href="/recursos">Todos (${Object.keys(resources).length})</a>${Object.entries(resources).slice(0, 4).map(([slug, resource]) => `<a class="filter-pill" href="/recursos/${slug}">${resource.title}</a>`).join('')}</div><div class="resource-hub-grid">${Object.entries(resources).map(([slug, resource]) => resourceCard(slug, resource)).join('')}</div></section><section class="page-container support-callout"><div><span class="portal-eyebrow">¿NO SABES POR DÓNDE EMPEZAR?</span><h2>Elige un tema y prueba un ejercicio breve.</h2><p>Si tienes una cuenta, puedes guardar tus temas de interés para que estas recomendaciones aparezcan en tu espacio personal.</p></div><button class="btn btn-primary" data-action="open-register">Personalizar mi espacio <span>→</span></button></section>`, 'Recursos');
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Recursos' }], eyebrow: 'BIBLIOTECA PARA FAMILIAS', title: 'Recursos para acompañar', description: 'Explora ejercicios guiados, actividades lúdicas y herramientas para conversar con tu familia.', count: `${Object.values(resources).reduce((total, resource) => total + resource.count, 0)} ejercicios` })}<section class="page-section page-container"><div class="resource-filter-row"><span class="filter-label">EXPLORA POR TEMA</span><a class="filter-pill active" href="/recursos">Todos (${Object.keys(resources).length})</a>${Object.entries(resources).slice(0, 4).map(([slug, resource]) => `<a class="filter-pill" href="/recursos/${slug}">${resource.title}</a>`).join('')}</div><div class="resource-hub-grid">${Object.entries(resources).map(([slug, resource]) => resourceCard(slug, resource)).join('')}</div></section>${intakeForm()}${intakeRecommendations()}<section class="page-container support-callout"><div><span class="portal-eyebrow">¿NO SABES POR DÓNDE EMPEZAR?</span><h2>Elige un tema y prueba un ejercicio breve.</h2><p>Si tienes una cuenta, puedes guardar tus temas de interés para que estas recomendaciones aparezcan en tu espacio personal.</p></div><button class="btn btn-primary" data-action="open-register">Personalizar mi espacio <span>→</span></button></section>`, 'Recursos');
 }
 
 function resourceDetailPage(slug) {
@@ -163,8 +231,8 @@ function participatePage() {
 }
 
 function projectPage() {
-  const blocks = [['Propuesta de valor', 'Orientación, materiales, centros y comunidad en un solo lugar.'], ['Familias', 'Madres, padres y tutores de niñas y niños con discapacidad o neurodivergencia.'], ['Relación', 'Acompañamiento cercano, contenido revisado y una comunidad respetuosa.'], ['Socios', 'Especialistas, escuelas, centros de apoyo, fundaciones e instituciones.'], ['Sostenibilidad', 'Patrocinios, donaciones, convenios y visibilidad profesional como hipótesis por validar.'], ['Pendientes', 'Contenido profesional, datos reales, moderación, mapa conectado y validación con familias.']];
-  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
+  const blocks = [['Propuesta de valor', 'Orientación, materiales, centros y comunidad en un solo lugar.'], ['Familias', 'Madres, padres y tutores de niñas y niños con discapacidad o neurodivergencia.'], ['Relación', 'Acompañamiento cercano, contenido revisado y una comunidad respetuosa.'], ['Socios', 'Especialistas, escuelas, centros de apoyo, fundaciones e instituciones.'], ['Sostenibilidad', 'Patrocinios, donaciones, convenios y visibilidad profesional como hipótesis por validar.'], ['Privacidad', 'Datos mínimos para personalizar recursos; nunca vender información de pacientes o de menores.'], ['Pendientes', 'Contenido profesional, datos reales, moderación, mapa conectado y validación con familias.']];
+  publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'El proyecto' }], eyebrow: 'SOBRE NIÑOS SIN BARRERAS', title: 'Un puente puede cambiar la forma de encontrarnos', description: 'Una plataforma pensada para acercar orientación, recursos y redes de apoyo a las familias.', count: 'Proyecto en desarrollo' })}<section class="page-section page-container project-intro"><div class="project-logo-card"><img src="/assets/logo-completo.jpg" alt="Logo de Niños Sin Barreras"></div><div class="section-intro"><span class="portal-eyebrow">NUESTRA IDEA</span><h2>La información no debería sentirse como otro muro.</h2><p>Niños Sin Barreras busca reunir en un solo espacio recursos útiles, orientación general, ejercicios familiares y conexiones con profesionales y organizaciones.</p><p>La plataforma acompaña, pero no sustituye el trabajo de psicólogas, psicólogos, docentes ni servicios de protección. Su propuesta no es vender datos: es orientar con privacidad y conectar con apoyos confiables.</p></div></section><section class="page-section page-container"><div class="section-intro"><span class="portal-eyebrow">MODELO DE PROYECTO</span><h2>Cómo se conecta la propuesta.</h2></div><div class="canvas-mini-grid">${blocks.map(([title, text]) => `<article><span>${title}</span><p>${text}</p></article>`).join('')}</div></section>`, 'El proyecto');
 }
 
 function notFoundPage() {
@@ -203,6 +271,24 @@ function navigate(path) {
   window.history.pushState({}, '', path);
   renderRoute();
 }
+
+document.addEventListener('submit', (event) => {
+  if (event.target.id !== 'needs-form') return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const form = event.target;
+  const stage = String(new FormData(form).get('stage') || '');
+  const needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value);
+  const conditions = [...form.querySelectorAll('input[name="conditions"]:checked')].filter((input) => input.value !== 'no-se').map((input) => input.value);
+  const params = new URLSearchParams();
+  if (stage) params.set('etapa', stage);
+  if (needs.length) params.set('necesidades', needs.join(','));
+  if (conditions.length) params.set('condiciones', conditions.join(','));
+  const query = params.toString();
+  window.history.pushState({}, '', `/recursos${query ? `?${query}` : ''}`);
+  resourcesPage();
+  window.requestAnimationFrame(() => document.querySelector('#recommendation-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}, true);
 
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');

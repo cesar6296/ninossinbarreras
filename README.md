@@ -22,9 +22,21 @@ La interfaz usa Firebase Authentication para:
 - recuperación de contraseña por correo;
 - verificación en dos pasos por SMS, tanto para activarla desde el perfil como para completar el inicio de sesión.
 
-Después del primer acceso, la persona completa un perfil inicial con sus temas de interés y la etapa de desarrollo de la niña, niño o adolescente que acompaña. Esos temas pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel.
+Después del primer acceso, la persona completa un perfil inicial con la etapa, las necesidades de apoyo, las condiciones que desea considerar y sus temas de interés. Esos datos pueden editarse después desde **Mi perfil** y alimentan la sección de recomendaciones del panel. La página pública **/recursos** también tiene un formulario de orientación: permite recibir un punto de partida sin obligar a crear una cuenta.
 
 Para que el segundo factor funcione en producción, hay que habilitar **SMS Multi-factor Authentication** en Firebase Authentication y actualizar el proyecto a Identity Platform, tal como indica la consola. También deben mantenerse autorizados `localhost` y `ninossinbarreras.vercel.app`.
+
+## Perfil, privacidad y Firestore
+
+El perfil guarda únicamente selecciones generales para personalizar la experiencia. No se deben guardar expedientes, diagnósticos detallados, medicamentos, fotografías identificables ni datos que permitan identificar a una niña o niño. La aplicación conserva una copia local y, cuando Firestore está habilitado, sincroniza el perfil en `profiles/{uid}`.
+
+El archivo `firestore.rules` permite que cada persona lea, cree, actualice o elimine solamente su propio perfil. También limita el número de temas y condiciones guardadas y bloquea cualquier otra colección. Para publicarlo:
+
+1. En Firebase Console abre **Build > Firestore Database** y crea la base de datos.
+2. En **Rules**, pega el contenido de `firestore.rules` y pulsa **Publish**.
+3. Si tienes Firebase CLI configurado, desde esta carpeta puedes ejecutar `firebase deploy --only firestore:rules`.
+
+La app seguirá funcionando con la copia local si Firestore todavía no está activo, pero para tener el perfil disponible en otros dispositivos hay que publicar las reglas y crear la base de datos. Antes de producción también conviene agregar aviso de privacidad, consentimiento de la persona adulta responsable, procedimiento para borrar datos y revisión legal local.
 
 ## Cómo probarlo localmente
 
@@ -41,6 +53,8 @@ Después abre `http://localhost:4173` y prueba:
 3. Ir a **Mi perfil** y activar la verificación en dos pasos.
 4. Cerrar sesión y volver a entrar para recibir el código SMS.
 5. Usar **¿Olvidaste tu contraseña?** desde el formulario de acceso.
+6. Abrir **/recursos**, responder el formulario de orientación y comprobar que aparecen temas recomendados.
+7. Con sesión iniciada, revisar **Mi perfil** y cambiar necesidades o condiciones; esos cambios deben reflejarse en el panel.
 
 ## Rutas públicas
 
@@ -55,4 +69,4 @@ Después abre `http://localhost:4173` y prueba:
 
 ## Pendientes antes de producción
 
-El directorio, mapa, foro, contenido editorial, moderación, perfiles de especialistas, verificación documental, avisos legales, reglas de Firestore/Storage y las hipótesis de ingresos aún requieren backend, datos verificados y validación con familias y especialistas. No se deben publicar datos médicos ni información identificable de menores.
+El directorio, mapa, foro, contenido editorial, moderación, perfiles de especialistas, verificación documental, reglas de Storage y las hipótesis de ingresos aún requieren backend, datos verificados y validación con familias y especialistas. Las recomendaciones son una orientación educativa, no un diagnóstico. El proyecto no debe vender ni compartir información de pacientes; cualquier colaboración con centros debe usar datos agregados, consentimiento y controles de acceso separados.

@@ -19,6 +19,7 @@ import {
   signOut,
   updateProfile
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { doc, getDoc, getFirestore, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCW7L3cKX3kBoD9rJbFUd9Ah9GCSQpbprc',
@@ -32,6 +33,7 @@ const firebaseConfig = {
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -54,6 +56,48 @@ const interestTopics = [
   { id: 'maltrato', label: 'Seguridad emocional y posible maltrato', description: 'Orientación para buscar apoyo profesional', tone: 'sensitive', sensitive: true },
   { id: 'cuidado', label: 'Bienestar de quien cuida', description: 'Cuidarte también forma parte del proceso', tone: 'teal' }
 ];
+
+const supportNeeds = [
+  { id: 'emociones', label: 'Emociones y conducta' },
+  { id: 'comunicacion', label: 'Comunicación y lenguaje' },
+  { id: 'rutinas', label: 'Rutinas y autonomía' },
+  { id: 'escuela', label: 'Escuela y aprendizaje' },
+  { id: 'neurodiversidad', label: 'Inclusión y participación' },
+  { id: 'crianza', label: 'Crianza y límites' },
+  { id: 'seguridad', label: 'Seguridad emocional' },
+  { id: 'cuidado', label: 'Bienestar de quien cuida' }
+];
+
+const conditionOptions = [
+  { id: 'autismo', label: 'Autismo o condición del espectro autista' },
+  { id: 'sindrome-down', label: 'Síndrome de Down' },
+  { id: 'tdah', label: 'TDAH' },
+  { id: 'discapacidad-auditiva', label: 'Discapacidad auditiva' },
+  { id: 'discapacidad-motora', label: 'Discapacidad motora' },
+  { id: 'dificultades-aprendizaje', label: 'Dificultades de aprendizaje o comunicación' },
+  { id: 'no-se', label: 'Prefiero no indicarlo todavía' }
+];
+
+const needTopicMap = {
+  emociones: ['emociones'],
+  comunicacion: ['comunicacion'],
+  rutinas: ['rutinas'],
+  escuela: ['escuela'],
+  neurodiversidad: ['neurodiversidad'],
+  crianza: ['crianza'],
+  seguridad: ['maltrato'],
+  cuidado: ['cuidado']
+};
+
+const conditionTopicMap = {
+  autismo: ['neurodiversidad', 'rutinas', 'comunicacion'],
+  'sindrome-down': ['comunicacion', 'rutinas', 'emociones'],
+  tdah: ['rutinas', 'emociones', 'escuela'],
+  'discapacidad-auditiva': ['comunicacion', 'escuela'],
+  'discapacidad-motora': ['rutinas', 'escuela'],
+  'dificultades-aprendizaje': ['escuela', 'comunicacion'],
+  'no-se': []
+};
 
 const recommendations = {
   emociones: [
@@ -170,6 +214,8 @@ function profileFromUser(user) {
     interest: saved.interest || '',
     preferences: Array.isArray(saved.preferences) ? saved.preferences : [],
     childStage: saved.childStage || '',
+    needs: Array.isArray(saved.needs) ? saved.needs : [],
+    conditions: Array.isArray(saved.conditions) ? saved.conditions : [],
     onboardingComplete: Boolean(saved.onboardingComplete),
     firebaseUser: user
   };
@@ -200,15 +246,46 @@ function renderSecurityCard() {
   `;
 }
 
-function saveProfileForUser(user, profile) {
-  localStorage.setItem(`nsb-profile-${user.uid}`, JSON.stringify({
+function profilePayload(user, profile) {
+  return {
+    uid: user.uid,
+    displayName: profile.name || user.displayName || '',
+    email: user.email || '',
     role: profile.role || 'familia',
     city: profile.city || '',
     interest: profile.interest || '',
-    preferences: Array.isArray(profile.preferences) ? profile.preferences : [],
+    preferences: Array.isArray(profile.preferences) ? profile.preferences.slice(0, 4) : [],
     childStage: profile.childStage || '',
-    onboardingComplete: Boolean(profile.onboardingComplete)
-  }));
+    needs: Array.isArray(profile.needs) ? profile.needs.slice(0, 8) : [],
+    conditions: Array.isArray(profile.conditions) ? profile.conditions.slice(0, 3) : [],
+    onboardingComplete: Boolean(profile.onboardingComplete),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+async function saveProfileForUser(user, profile) {
+  const payload = profilePayload(user, profile);
+  localStorage.setItem(`nsb-profile-${user.uid}`, JSON.stringify(payload));
+  try {
+    await setDoc(doc(db, 'profiles', user.uid), payload, { merge: true });
+    return true;
+  } catch (error) {
+    console.warn('Firestore no está listo; se conserva el perfil localmente.', error.code || error.message);
+    return false;
+  }
+}
+
+async function loadCloudProfile(user) {
+  try {
+    const snapshot = await getDoc(doc(db, 'profiles', user.uid));
+    if (snapshot.exists()) {
+      const localProfile = readSavedProfile(user);
+      localStorage.setItem(`nsb-profile-${user.uid}`, JSON.stringify({ ...localProfile, ...snapshot.data() }));
+    }
+  } catch (error) {
+    console.warn('No se pudo leer el perfil de Firestore; se usará la copia local.', error.code || error.message);
+  }
+  return profileFromUser(user);
 }
 
 function escapeUi(value = '') {
@@ -224,10 +301,23 @@ function topicOptionsMarkup(selected = [], prefix = 'topic') {
   `).join('');
 }
 
+function compactOptionsMarkup(options, selected = [], prefix = 'option') {
+  return options.map((option) => `
+    <div class="topic-option">
+      <input id="${prefix}-${option.id}" type="checkbox" name="${prefix}" value="${option.id}" ${selected.includes(option.id) ? 'checked' : ''}>
+      <label for="${prefix}-${option.id}"><span><b>${option.label}</b></span></label>
+    </div>
+  `).join('');
+}
+
 function openOnboarding(user) {
   if (!onboardingBackdrop || !onboardingTopics || !user) return;
   const profile = profileFromUser(user);
   onboardingTopics.innerHTML = topicOptionsMarkup(profile.preferences, 'onboarding-topic');
+  const needsContainer = document.querySelector('#onboarding-needs');
+  const conditionsContainer = document.querySelector('#onboarding-conditions');
+  if (needsContainer) needsContainer.innerHTML = compactOptionsMarkup(supportNeeds, profile.needs, 'needs');
+  if (conditionsContainer) conditionsContainer.innerHTML = compactOptionsMarkup(conditionOptions, profile.conditions, 'conditions');
   const stage = document.querySelector('#onboarding-form select[name="childStage"]');
   if (stage) stage.value = profile.childStage || '';
   onboardingBackdrop.hidden = false;
@@ -248,19 +338,21 @@ async function completeOnboarding(event) {
   const profile = profileFromUser(user);
   profile.preferences = preferences;
   profile.childStage = String(new FormData(form).get('childStage') || '');
+  profile.needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value).slice(0, 8);
+  profile.conditions = [...form.querySelectorAll('input[name="conditions"]:checked')].map((input) => input.value).filter((value) => value !== 'no-se').slice(0, 3);
   profile.onboardingComplete = true;
-  saveProfileForUser(user, profile);
+  await saveProfileForUser(user, profile);
   closeOnboarding();
   window.__setNsbUser(profileFromUser(user));
   notify(preferences.length ? 'Tu espacio quedó personalizado.' : 'Puedes elegir tus temas más adelante desde Mi perfil.');
 }
 
-function skipOnboarding() {
+async function skipOnboarding() {
   const user = auth.currentUser;
   if (!user) return closeOnboarding();
   const profile = profileFromUser(user);
   profile.onboardingComplete = true;
-  saveProfileForUser(user, profile);
+  await saveProfileForUser(user, profile);
   closeOnboarding();
   notify('Puedes personalizar tus temas cuando quieras desde Mi perfil.');
 }
@@ -272,7 +364,7 @@ function renderProfileTopics() {
   const profile = profileFromUser(user);
   const fieldset = document.createElement('fieldset');
   fieldset.className = 'profile-topics';
-  fieldset.innerHTML = `<legend>Temas que te interesan</legend><p class="field-help">Puedes cambiar tus preferencias cuando quieras. Elige hasta cuatro.</p><div class="topic-options">${topicOptionsMarkup(profile.preferences, 'profile-topic')}</div>`;
+  fieldset.innerHTML = `<legend>Personalización de tu familia</legend><p class="field-help">Estas respuestas ayudan a ordenar ejercicios más relevantes. Puedes cambiarlas cuando quieras.</p><p class="field-help profile-subtitle">Temas que te interesan</p><div class="topic-options">${topicOptionsMarkup(profile.preferences, 'profile-topic')}</div><p class="field-help profile-subtitle">Necesidades de apoyo</p><div class="topic-options">${compactOptionsMarkup(supportNeeds, profile.needs, 'needs')}</div><p class="field-help profile-subtitle">Condiciones indicadas (opcional)</p><div class="topic-options">${compactOptionsMarkup(conditionOptions, profile.conditions, 'conditions')}</div>`;
   const interestField = form.querySelector('label.wide');
   if (interestField) form.insertBefore(fieldset, interestField);
   else form.appendChild(fieldset);
@@ -284,7 +376,8 @@ function renderPersonalizedPanel() {
   if (!overview || !user) return;
   document.querySelector('#personalized-section')?.remove();
   const profile = profileFromUser(user);
-  const selectedTopics = interestTopics.filter((topic) => profile.preferences.includes(topic.id));
+  const selectedTopicIds = [...profile.preferences, ...profile.needs.flatMap((need) => needTopicMap[need] || []), ...profile.conditions.flatMap((condition) => conditionTopicMap[condition] || [])].filter((topicId, index, list) => list.indexOf(topicId) === index);
+  const selectedTopics = interestTopics.filter((topic) => selectedTopicIds.includes(topic.id));
   const items = selectedTopics.flatMap((topic) => (recommendations[topic.id] || []).map((item) => ({ ...item, sensitive: item.sensitive || topic.sensitive })));
   const pills = selectedTopics.map((topic) => `<span class="topic-pill ${topic.sensitive ? 'sensitive' : ''}">${topic.label}</span>`).join('');
   const cards = items.length ? items.slice(0, 6).map((item) => `<article class="recommendation-card ${item.sensitive ? 'sensitive' : ''}"><span class="tag">${item.tag}</span><h4>${item.title}</h4><p>${item.description}</p><button class="resource-action" type="button" data-action="resource-info" data-title="${escapeUi(item.title)}">Ver orientación →</button></article>`).join('') : `<div class="recommendation-empty"><p>Aún no has elegido temas. Personaliza tu espacio para recibir recomendaciones más útiles.</p><button class="btn btn-outline" type="button" data-action="open-onboarding">Elegir mis temas</button></div>`;
@@ -310,10 +403,12 @@ async function handleProfileSave(event) {
   profile.city = String(data.get('city') || '').trim();
   profile.interest = String(data.get('interest') || '').trim();
   profile.preferences = [...form.querySelectorAll('input[name="preferences"]:checked')].map((input) => input.value);
+  profile.needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value).slice(0, 8);
+  profile.conditions = [...form.querySelectorAll('input[name="conditions"]:checked')].map((input) => input.value).filter((value) => value !== 'no-se').slice(0, 3);
   profile.onboardingComplete = true;
   try {
     if (name && name !== user.displayName) await updateProfile(user, { displayName: name });
-    saveProfileForUser(user, profile);
+    await saveProfileForUser(user, profile);
     window.__setNsbUser(profileFromUser(user));
     notify('Perfil y temas actualizados.');
   } catch (error) {
@@ -462,7 +557,8 @@ async function handleLogin(event) {
       return notify('Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
     }
     pendingVerification = false;
-    window.__setNsbUser(profileFromUser(credential.user));
+    const profile = await loadCloudProfile(credential.user);
+    window.__setNsbUser(profile);
     notify('Sesión iniciada correctamente.');
   } catch (error) {
     pendingVerification = false;
@@ -484,7 +580,7 @@ async function handleRegister(event) {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(credential.user, { displayName: name });
     await sendEmailVerification(credential.user);
-    saveProfileForUser(credential.user, { role });
+    await saveProfileForUser(credential.user, { role, onboardingComplete: false });
     await signOut(auth);
     pendingVerification = false;
     openLoginModal();
@@ -574,7 +670,7 @@ window.addEventListener('nsb:dashboard', () => {
   if (auth.currentUser && !profileFromUser(auth.currentUser).onboardingComplete) openOnboarding(auth.currentUser);
 });
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (!user) {
     closeOnboarding();
     if (!pendingVerification) window.__setNsbUser(null);
@@ -585,5 +681,6 @@ onAuthStateChanged(auth, (user) => {
     signOut(auth);
     return notify('Verifica tu correo electrónico antes de entrar.');
   }
-  window.__setNsbUser(profileFromUser(user));
+  const profile = await loadCloudProfile(user);
+  window.__setNsbUser(profile);
 });

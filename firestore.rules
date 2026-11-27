@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /profiles/{uid} {
+      allow read: if owns(uid);
+
+      allow create, update: if owns(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'role', 'city', 'interest',
+          'preferences', 'childStage', 'needs', 'conditions',
+          'onboardingComplete', 'updatedAt'
+        ])
+        && request.resource.data.preferences is list
+        && request.resource.data.preferences.size() <= 4
+        && request.resource.data.needs is list
+        && request.resource.data.needs.size() <= 8
+        && request.resource.data.conditions is list
+        && request.resource.data.conditions.size() <= 3
+        && request.resource.data.city is string
+        && request.resource.data.interest is string;
+
+      allow delete: if owns(uid);
+    }
+
+    // Reserved for public, curated content if it is moved to Firestore later.
+    match /publicResources/{resourceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Never expose other collections by accident.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

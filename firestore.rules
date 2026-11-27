@@ -1,30 +1,13 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function owns(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-
-    function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
-    }
-
-    function isModerator() {
-      return signedIn() && (request.auth.token.admin == true || request.auth.token.moderator == true);
-    }
-
-    function verified() {
-      return signedIn() && request.auth.token.email_verified == true;
-    }
+    function signedIn() { return request.auth != null; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function moderator() { return signedIn() && (request.auth.token.admin == true || request.auth.token.moderator == true); }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
 
     match /profiles/{uid} {
-      allow read: if owns(uid);
-
+      allow read, delete: if owns(uid);
       allow create, update: if owns(uid)
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
@@ -33,12 +16,6 @@ service cloud.firestore {
           'preferences', 'childStage', 'needs', 'conditions',
           'onboardingComplete', 'privacyConsentAt', 'privacyConsentVersion', 'updatedAt'
         ])
-        && request.resource.data.preferences is list
-        && request.resource.data.preferences.size() <= 4
-        && request.resource.data.needs is list
-        && request.resource.data.needs.size() <= 8
-        && request.resource.data.conditions is list
-        && request.resource.data.conditions.size() <= 3
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 120
         && request.resource.data.email is string
@@ -47,36 +24,38 @@ service cloud.firestore {
         && request.resource.data.city is string
         && request.resource.data.city.size() <= 100
         && request.resource.data.interest is string
-        && request.resource.data.interest.size() <= 1200;
-
-      allow delete: if owns(uid);
+        && request.resource.data.interest.size() <= 1200
+        && request.resource.data.preferences is list
+        && request.resource.data.preferences.size() <= 4
+        && request.resource.data.needs is list
+        && request.resource.data.needs.size() <= 8
+        && request.resource.data.conditions is list
+        && request.resource.data.conditions.size() <= 3
+        && request.resource.data.privacyConsentAt is string
+        && request.resource.data.privacyConsentVersion is string;
     }
 
-    match /publicResources/{resourceId} {
+    match /publicResources/{id} {
       allow read: if resource.data.published == true;
-      allow write: if isModerator();
+      allow write: if moderator();
     }
-
-    match /centers/{centerId} {
+    match /centers/{id} {
       allow read: if resource.data.published == true && resource.data.approved == true;
-      allow create, update, delete: if isModerator();
+      allow write: if moderator();
     }
-
-    match /specialists/{specialistId} {
+    match /specialists/{id} {
       allow read: if resource.data.published == true && resource.data.approved == true;
-      allow create, update, delete: if isModerator();
+      allow write: if moderator();
     }
-
-    match /organizations/{organizationId} {
+    match /organizations/{id} {
       allow read: if resource.data.published == true && resource.data.approved == true;
-      allow create, update, delete: if isModerator();
+      allow write: if moderator();
     }
 
-    match /posts/{postId} {
+    match /posts/{id} {
       allow read: if resource.data.status == 'published'
-        || isModerator()
+        || moderator()
         || (signedIn() && resource.data.authorUid == request.auth.uid);
-
       allow create: if verified()
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.status == 'pending'
@@ -86,38 +65,32 @@ service cloud.firestore {
         && request.resource.data.body is string
         && request.resource.data.body.size() >= 1
         && request.resource.data.body.size() <= 2000;
-
-      allow update: if isModerator()
-        || (signedIn()
-          && resource.data.authorUid == request.auth.uid
+      allow update: if moderator()
+        || (signedIn() && resource.data.authorUid == request.auth.uid
           && resource.data.status == 'pending'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt'])
           && request.resource.data.body is string
           && request.resource.data.body.size() <= 2000);
-
-      allow delete: if isModerator()
+      allow delete: if moderator()
         || (signedIn() && resource.data.authorUid == request.auth.uid && resource.data.status == 'pending');
     }
 
-    match /reports/{reportId} {
+    match /reports/{id} {
       allow create: if verified()
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.keys().hasOnly(['reporterUid', 'targetId', 'targetType', 'reason', 'createdAt', 'status'])
         && request.resource.data.reason is string
         && request.resource.data.reason.size() <= 500
         && request.resource.data.status == 'open';
-      allow read: if isModerator() || (signedIn() && resource.data.reporterUid == request.auth.uid);
-      allow update: if isModerator();
+      allow read: if moderator() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow update: if moderator();
     }
 
-    match /notifications/{uid}/items/{notificationId} {
+    match /notifications/{uid}/items/{id} {
       allow read: if owns(uid);
-      allow write: if isModerator();
+      allow write: if moderator();
     }
 
-    // Never expose other collections by accident.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }

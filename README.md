@@ -94,11 +94,15 @@ Después abre `http://localhost:4173` y prueba:
 - `/privacidad`, `/terminos`, `/accesibilidad`: información de confianza y uso responsable.
 - `/mi-perfil`: perfil privado después de iniciar sesión.
 
+La interfaz tiene un selector de idioma ES/EN con estilo de la marca. `/es` y `/en` funcionan como entradas localizadas; por ejemplo, `/en/recursos` conserva el idioma inglés al navegar a sus subpáginas. La traducción inicial cubre la navegación, acciones principales, portada y textos clave de las páginas. El contenido editorial especializado debe revisarse y traducirse profesionalmente antes de presentarlo como versión internacional definitiva.
+
 La portada es intencionalmente breve: presenta el propósito y tres caminos principales, mientras que el contenido completo vive en `/recursos`, `/secciones`, `/participa` y en las páginas individuales de ejercicios. Las tarjetas de recursos llevan a contenido navegable real y las migajas de pan ayudan a regresar a la sección anterior.
 
 `vercel.json` incluye las reglas para que estas rutas carguen `index.html` cuando alguien entra directamente desde la barra del navegador.
 
 Nota: `python3 -m http.server` sirve los archivos, pero no hace rewrites de SPA para una ruta escrita directamente como `/mi-perfil`; desde la portada sí puedes navegar internamente. En Vercel, `vercel.json` resuelve las rutas directas.
+
+Si Firebase muestra `Unexpected '<EOF>'` en la línea 96, no es un límite de Firebase: significa que se pegó el archivo incompleto. Reemplaza todo el contenido de Rules por el archivo completo [firestore.rules](/Users/uziel/Desktop/ninossinbarreras/firestore.rules:1), que ahora tiene 96 líneas y termina con las llaves de `match`, `service` y reglas. No pegues únicamente las primeras 96 líneas de una versión anterior.
 
 ## Pendientes antes de producción
 

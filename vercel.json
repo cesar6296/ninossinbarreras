@@ -25,10 +25,10 @@
     { "source": "/buscar", "destination": "/index.html" },
     { "source": "/privacidad", "destination": "/index.html" },
     { "source": "/terminos", "destination": "/index.html" },
-    { "source": "/accesibilidad", "destination": "/index.html" }
-    ,{ "source": "/es", "destination": "/index.html" }
-    ,{ "source": "/es/:path*", "destination": "/index.html" }
-    ,{ "source": "/en", "destination": "/index.html" }
-    ,{ "source": "/en/:path*", "destination": "/index.html" }
+    { "source": "/accesibilidad", "destination": "/index.html" },
+    { "source": "/es", "destination": "/index.html" },
+    { "source": "/es/:path*", "destination": "/index.html" },
+    { "source": "/en", "destination": "/index.html" },
+    { "source": "/en/:path*", "destination": "/index.html" }
   ]
 }

@@ -5,7 +5,8 @@
 .account-menu{position:relative}.account-trigger{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#252a32;cursor:pointer;padding:3px 4px 3px 7px;border-radius:999px}.account-trigger:hover,.account-trigger:focus-visible{background:#f4f5f6;outline:none}.header-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e8f1ef;color:#236d68;font-size:12px;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px #d8e4e1}.header-avatar-image{width:100%;height:100%;object-fit:cover}.header-avatar-initials{display:grid;place-items:center;width:100%;height:100%}.account-name{font-size:12px;font-weight:800;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-chevron{font-size:16px;color:#6d7681;line-height:1;margin:0 3px}.account-dropdown{position:absolute;right:0;top:calc(100% + 10px);min-width:170px;padding:7px;background:#fff;border:1px solid #e7eaed;border-radius:14px;box-shadow:0 18px 40px #20242b1c;z-index:40}.account-dropdown[hidden]{display:none}.account-dropdown a,.account-dropdown button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;border-radius:9px;padding:10px 11px;text-align:left;color:#333c48;font-size:12px;font-weight:700;cursor:pointer}.account-dropdown a:hover,.account-dropdown button:hover{background:#f4f7f6;color:#087c7e}.account-dropdown button{color:#a44747}.account-dropdown button:hover{background:#fff1f1;color:#b52d38}
 body{color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif}
 .site-shell{overflow:clip}
-.public-header{height:88px;max-width:1360px;padding:0 34px;position:relative;z-index:20;background:#fff}
+.public-header{height:88px;max-width:1360px;padding:0 34px;position:sticky;top:0;z-index:110;background:#fff;box-shadow:0 1px 0 rgba(32,36,43,.06);transition:box-shadow .2s ease}
+.public-header.is-scrolled{box-shadow:0 10px 28px rgba(32,36,43,.10)}
 .brand{gap:8px;min-width:225px}
 .brand-bridge{width:43px;height:61px;object-fit:contain;object-position:center}
 .brand-name{font-size:17px;letter-spacing:-.8px;color:#20242b;font-weight:700;white-space:nowrap}
@@ -23,12 +24,13 @@ body{color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif}
 .mobile-menu-btn{font-size:22px}
 .portal-hero{max-width:1360px;margin:0 auto;padding:66px 34px 74px;display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
 .portal-hero-copy{padding:8px 0 16px}
-.portal-kicker{display:inline-flex;align-items:center;gap:9px;color:#626b76;font-size:9px;font-weight:800;letter-spacing:1.6px}
-.portal-kicker span{width:8px;height:8px;border-radius:50%;background:#ee8a00;box-shadow:0 0 0 5px #fff1df}
+.portal-kicker{display:inline-flex;align-items:center;gap:9px;color:#000;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.portal-kicker span{width:8px;height:8px;border-radius:50%;background:#ee8a00;box-shadow:0 0 0 5px #fff1df;animation:portal-kicker-pulse 1.9s ease-in-out infinite}
+@keyframes portal-kicker-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 5px #fff1df}50%{transform:scale(1.28);box-shadow:0 0 0 8px #fff1df}}
 .portal-overline{font-size:10px;letter-spacing:2.2px;font-weight:800;color:#c96800;margin:28px 0 0}
 .portal-hero h1{font:800 clamp(43px,5.2vw,68px)/1.04 Manrope,sans-serif;letter-spacing:-3.4px;color:#20242b;margin:13px 0 18px}
 .portal-hero h1 em{font-style:normal;color:#f18a00}
-.portal-lead{font-size:16px;line-height:1.8;color:#66707b;max-width:570px;margin:0 0 27px}
+.portal-lead{font-size:16px;line-height:1.8;color:#000;max-width:570px;margin:0 0 27px}
 .portal-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .portal-actions .btn{padding:14px 20px}
 .portal-proof{display:flex;align-items:center;gap:13px;color:#858d96;font-size:10px;font-weight:600;margin-top:30px;flex-wrap:wrap}
@@ -271,7 +273,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .onboarding-error{font-size:11px;line-height:1.5;color:#bd2f4a;background:#fff1f4;border:1px solid #f0b8c3;border-radius:10px;padding:10px 12px;margin:0}.onboarding-error:focus{outline:3px solid rgba(189,47,74,.2);outline-offset:2px}
 
 /* Encabezado responsive: marca, navegación y cuenta en zonas independientes. */
-.public-header{width:100%;max-width:none;height:88px;margin:0;padding:0 clamp(24px,3.5vw,58px);display:grid;grid-template-columns:minmax(270px,1fr) auto minmax(360px,1fr);align-items:center;gap:28px;position:relative;z-index:100;background:#fff}
+.public-header{width:100%;max-width:none;height:88px;margin:0;padding:0 clamp(24px,3.5vw,58px);display:grid;grid-template-columns:minmax(270px,1fr) auto minmax(360px,1fr);align-items:center;gap:28px;position:sticky;top:0;z-index:110;background:#fff;box-shadow:0 1px 0 rgba(32,36,43,.06);transition:box-shadow .2s ease}
 .public-header>.brand{justify-self:start}
 .public-header>.public-nav{justify-self:center;gap:27px;white-space:nowrap}
 .header-right{display:flex;align-items:center;justify-self:end;gap:12px;min-width:0}
@@ -348,10 +350,10 @@ html.modal-open,body.modal-open{overflow:hidden;height:100%;overscroll-behavior:
 @media(max-width:1024px){.public-header.menu-open>.header-right .header-actions .btn-quiet{display:inline-flex}}
 
 /* Mayor contraste para la navegación y las acciones del encabezado. */
-.public-nav,.public-nav a,.nav-submenu a,.nav-search-link{color:#111827}
+.public-nav,.public-nav a,.nav-submenu a,.nav-search-link{color:#000000}
 .public-nav a:hover,.nav-submenu a:hover,.nav-search-link:hover{color:#000}
-.header-actions .btn-quiet{color:#111827}
-.locale-switcher select{color:#111827}
+.header-actions .btn-quiet{color:#000000}
+.locale-switcher select{color:#000000}
 
 /* Iconos decorativos sin caracteres dependientes del sistema. */
 .floating-icon:empty::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-radius:50%;display:block;box-shadow:7px 0 0 -4px currentColor}

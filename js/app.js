@@ -1,6 +1,6 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const main=$('#main-content'), modal=$('#modal-backdrop'), backToTop=$('#back-to-top'); let currentUser=null;
-function syncBackToTop(){if(!backToTop)return;backToTop.classList.toggle('is-visible',window.scrollY>420)}
+const main=$('#main-content'), modal=$('#modal-backdrop'), backToTop=$('#back-to-top'), publicHeader=$('#public-header'); let currentUser=null;
+function syncBackToTop(){if(backToTop)backToTop.classList.toggle('is-visible',window.scrollY>420);if(publicHeader)publicHeader.classList.toggle('is-scrolled',window.scrollY>12)}
 window.addEventListener('scroll',syncBackToTop,{passive:true});
 syncBackToTop();
 window.__nsbCurrentUser=null;

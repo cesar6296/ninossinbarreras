@@ -68,12 +68,14 @@
         <a href="/contacto" data-i18n="nav.contact">Contacto</a>
         <a class="nav-search-link" href="/buscar" aria-label="Buscar"><svg class="nav-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="nav.search">Buscar</span></a>
       </nav>
-      <div class="header-actions" id="header-actions">
-        <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
-        <button class="btn btn-primary" data-action="open-register">Crear cuenta <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="header-right">
+        <div class="header-actions" id="header-actions">
+          <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
+          <button class="btn btn-primary" data-action="open-register">Crear cuenta <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <label class="locale-switcher" data-locale="es"><span class="sr-only" data-i18n="locale.label">Idioma</span><span class="locale-flag locale-flag-es" aria-hidden="true">🇲🇽</span><span class="locale-flag locale-flag-en" aria-hidden="true">🇺🇸</span><select id="locale-switcher" aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select></label>
+        <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
-      <label class="locale-switcher" data-locale="es"><span class="sr-only" data-i18n="locale.label">Idioma</span><span class="locale-flag locale-flag-es" aria-hidden="true">🇲🇽</span><span class="locale-flag locale-flag-en" aria-hidden="true">🇺🇸</span><select id="locale-switcher" aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select></label>
-      <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </header>
 
     <main id="main-content" tabindex="-1"></main>

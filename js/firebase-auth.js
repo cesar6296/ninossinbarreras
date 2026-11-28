@@ -388,13 +388,15 @@ function profilePayload(user, profile) {
 async function saveProfileForUser(user, profile) {
   const payload = profilePayload(user, profile);
   localStorage.setItem(`nsb-profile-${user.uid}`, JSON.stringify(payload));
-  try {
-    await setDoc(doc(db, 'profiles', user.uid), payload, { merge: true });
-    return true;
-  } catch (error) {
-    console.warn('Firestore no está listo; se conserva el perfil localmente.', error.code || error.message);
-    return false;
-  }
+  const cloudWrite = setDoc(doc(db, 'profiles', user.uid), payload, { merge: true })
+    .then(() => true)
+    .catch((error) => {
+      console.warn('Firestore no está listo; se conserva el perfil localmente.', error.code || error.message);
+      return false;
+    });
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 1400));
+  const result = await Promise.race([cloudWrite, timeout]);
+  return result !== false;
 }
 
 async function loadCloudProfile(user) {
@@ -459,20 +461,47 @@ async function completeOnboarding(event) {
   const user = auth.currentUser;
   if (!user) return closeOnboarding();
   const form = event.currentTarget;
+  const errorMessage = document.querySelector('#onboarding-error');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const showOnboardingError = (message) => {
+    if (!errorMessage) return notify(message);
+    errorMessage.textContent = window.NSB_I18N?.translate(message) || message;
+    errorMessage.hidden = false;
+    errorMessage.focus?.();
+  };
+  if (errorMessage) {
+    errorMessage.textContent = '';
+    errorMessage.hidden = true;
+  }
   const preferences = [...form.querySelectorAll('input[name="preferences"]:checked')].map((input) => input.value);
   const needs = [...form.querySelectorAll('input[name="needs"]:checked')].map((input) => input.value).slice(0, 8);
-  if (preferences.length > 4) return notify('Elige hasta cuatro temas para comenzar.');
-  if (!preferences.length && !needs.length) return notify('Selecciona al menos un tema o una necesidad para personalizar tu espacio.');
+  if (preferences.length > 4) return showOnboardingError('Elige hasta cuatro temas para comenzar.');
+  if (!preferences.length && !needs.length) return showOnboardingError('Falta elegir algo: selecciona al menos un tema o una necesidad. La condición y la etapa son opcionales.');
   const profile = profileFromUser(user);
   profile.preferences = preferences;
   profile.childStage = String(new FormData(form).get('childStage') || '');
   profile.needs = needs;
   profile.conditions = [...form.querySelectorAll('input[name="conditions"]:checked')].map((input) => input.value).filter((value) => value !== 'no-se').slice(0, 3);
   profile.onboardingComplete = true;
-  await saveProfileForUser(user, profile);
-  closeOnboarding();
-  window.__setNsbUser(profileFromUser(user));
-  notify(preferences.length ? 'Tu espacio quedó personalizado.' : 'Puedes elegir tus temas más adelante desde Mi perfil.');
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.dataset.originalLabel = submitButton.innerHTML;
+    submitButton.innerHTML = window.NSB_I18N?.translate('Guardando tu espacio...') || 'Guardando tu espacio...';
+  }
+  try {
+    await saveProfileForUser(user, profile);
+    closeOnboarding();
+    window.__setNsbUser(profileFromUser(user));
+    notify(preferences.length ? 'Tu espacio quedó personalizado.' : 'Puedes elegir tus temas más adelante desde Mi perfil.');
+  } catch (error) {
+    console.error('[Niños Sin Barreras] No se pudo completar la personalización:', error);
+    showOnboardingError('No pudimos guardar tu selección. Revisa tu conexión e inténtalo de nuevo.');
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.innerHTML = submitButton.dataset.originalLabel || 'Continuar a mi perfil';
+    }
+  }
 }
 
 async function skipOnboarding() {

@@ -38,8 +38,40 @@
       </a>
       <nav class="public-nav" aria-label="Navegación principal">
         <a href="/" data-i18n="nav.home">Inicio</a>
-        <a href="/secciones" data-i18n="nav.explore">Explorar</a>
-        <a href="/recursos" data-i18n="nav.resources">Recursos</a>
+        <div class="nav-dropdown">
+          <a href="/actualidad" data-i18n="nav.news">Actualidad<span class="nav-chevron" aria-hidden="true"></span></a>
+          <div class="nav-submenu" role="menu">
+            <a href="/actualidad">Ver toda la actualidad</a>
+            <a href="/actualidad/politicas-y-normas-inclusivas">Políticas y normas inclusivas</a>
+            <a href="/actualidad/tecnologia-y-calidad-de-vida">Tecnología y calidad de vida</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <a href="/recursos" data-i18n="nav.resources">Recursos<span class="nav-chevron" aria-hidden="true"></span></a>
+          <div class="nav-submenu" role="menu">
+            <a href="/recursos">Ver todos los recursos</a>
+            <a href="/recursos/actividades-ludicas">Actividades lúdicas</a>
+            <a href="/recursos/desarrollo-emocional">Desarrollo emocional</a>
+            <a href="/recursos/herramientas-para-la-inclusion">Herramientas para la inclusión</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <a href="/historia" data-i18n="nav.history">Historia y reflexión<span class="nav-chevron" aria-hidden="true"></span></a>
+          <div class="nav-submenu" role="menu">
+            <a href="/historia">Ver toda la sección</a>
+            <a href="/historia/evolucion-de-la-inclusion">Evolución de la inclusión</a>
+            <a href="/historia/reflexiones-sobre-discapacidad">Reflexiones sobre discapacidad</a>
+            <a href="/historia/cuentos-y-relatos-inspiradores">Cuentos y relatos</a>
+            <a href="/historia/desafios-y-oportunidades">Desafíos y oportunidades</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <a href="/experiencias" data-i18n="nav.experiences">Experiencias<span class="nav-chevron" aria-hidden="true"></span></a>
+          <div class="nav-submenu" role="menu">
+            <a href="/experiencias">Ver experiencias</a>
+            <a href="/experiencias/testimonios">Testimonios de la comunidad</a>
+          </div>
+        </div>
         <a href="/proyecto" data-i18n="nav.project">El proyecto</a>
         <a href="/participa" data-i18n="nav.community">Comunidad</a>
         <a href="/contacto" data-i18n="nav.contact">Contacto</a>
@@ -47,10 +79,10 @@
       </nav>
       <div class="header-actions" id="header-actions">
         <button class="btn btn-quiet" data-action="open-login">Iniciar sesión</button>
-        <button class="btn btn-primary" data-action="open-register">Crear cuenta <span aria-hidden="true">↗</span></button>
+        <button class="btn btn-primary" data-action="open-register">Crear cuenta <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <label class="locale-switcher"><span class="sr-only" data-i18n="locale.label">Idioma</span><select id="locale-switcher" aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select></label>
-      <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú">☰</button>
+      <button class="mobile-menu-btn" data-action="mobile-menu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </header>
 
     <main id="main-content" tabindex="-1"></main>
@@ -77,7 +109,7 @@
         <div class="auth-illustration" aria-hidden="true">
           <div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div>
           <div class="house"><div class="roof"></div><div class="house-body"><div class="window"></div><div class="door"></div></div></div>
-          <div class="auth-heart">♡</div>
+          <div class="auth-heart" aria-hidden="true"></div>
         </div>
         <h2>En cada paso,<br>no están solos.</h2>
         <p>Encuentra información confiable, recursos útiles y una comunidad que entiende tu camino.</p>

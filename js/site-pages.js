@@ -399,8 +399,8 @@ function notFoundPage() {
 
 const ficplusPartnersPage = 'https://ficplus.uas.edu.mx/conocenos.php#vinculacion';
 const potentialPartners = [
-  { name: 'Gobierno del Estado de Sinaloa', href: 'https://sinaloa.gob.mx/', accent: 'orange', logoText: 'SINALOA' },
-  { name: 'DIF Sinaloa', href: 'https://dif.sinaloa.gob.mx/', accent: 'teal', logoText: 'DIF' },
+  { name: 'Gobierno del Estado de Sinaloa', href: 'https://sinaloa.gob.mx/', accent: 'orange', logoSrc: '/assets/partners/gobierno-sinaloa.svg', logoAlt: 'Logotipo oficial del Gobierno del Estado de Sinaloa' },
+  { name: 'DIF Sinaloa', href: 'https://dif.sinaloa.gob.mx/', accent: 'teal', logoSrc: '/assets/partners/dif-sinaloa.png', logoAlt: 'Logotipo oficial de DIF Sinaloa' },
   { name: 'Universidad Autónoma de Sinaloa', href: 'https://www.uas.edu.mx/', accent: 'violet', logoSrc: 'https://fic.uas.edu.mx/wp-content/themes/template-vision-uas-2029-rounded-version-multipurpose/visual/logo_uas.webp', logoAlt: 'Logotipo oficial de la Universidad Autónoma de Sinaloa' },
   { name: 'Facultad de Informática Culiacán', href: 'https://fic.uas.edu.mx/', accent: 'blue', logoSrc: 'https://fic.uas.edu.mx/wp-content/uploads/2025/08/logo_fic.png', logoAlt: 'Logotipo oficial de la Facultad de Informática Culiacán' },
   { name: 'Bienestar Universitario UAS', href: ficplusPartnersPage, accent: 'teal', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/bienestar.png', logoAlt: 'Logotipo de Bienestar Universitario UAS' },

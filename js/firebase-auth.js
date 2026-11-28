@@ -468,7 +468,7 @@ async function completeOnboarding(event) {
   event.stopImmediatePropagation();
   const user = auth.currentUser;
   if (!user) return closeOnboarding();
-  const form = event.currentTarget;
+  const form = event.target;
   const errorMessage = document.querySelector('#onboarding-error');
   const submitButton = form.querySelector('button[type="submit"]');
   const showOnboardingError = (message) => {
@@ -560,7 +560,7 @@ async function handleProfileSave(event) {
   event.stopImmediatePropagation();
   const user = auth.currentUser;
   if (!user) return;
-  const form = event.currentTarget;
+  const form = event.target;
   const data = new FormData(form);
   const profile = profileFromUser(user);
   const name = String(data.get('name') || '').trim();
@@ -627,7 +627,7 @@ async function handleEnrollmentSubmit(event) {
   event.preventDefault();
   event.stopImmediatePropagation();
   const user = auth.currentUser;
-  const data = new FormData(event.currentTarget);
+  const data = new FormData(event.target);
   const phone = String(data.get('phone') || '').trim();
   if (!phone) return notify('Escribe tu número de teléfono con código de país.');
 
@@ -649,7 +649,7 @@ async function handleEnrollmentSubmit(event) {
 async function handleMfaCodeSubmit(event) {
   event.preventDefault();
   event.stopImmediatePropagation();
-  const code = String(new FormData(event.currentTarget).get('code') || '').trim();
+  const code = String(new FormData(event.target).get('code') || '').trim();
   if (!/^\d{6}$/.test(code) || !mfaState?.verificationId) return notify('Escribe el código SMS de 6 dígitos.');
 
   try {
@@ -710,7 +710,7 @@ async function sendSignInChallenge(error) {
 async function handleLogin(event) {
   event.preventDefault();
   event.stopImmediatePropagation();
-  const data = new FormData(event.currentTarget);
+  const data = new FormData(event.target);
   const email = String(data.get('email') || '').trim();
   const password = String(data.get('password') || '');
   if (!email || !password) return notify('Escribe tu correo y contraseña.');
@@ -732,7 +732,7 @@ async function handleLogin(event) {
 async function handleRegister(event) {
   event.preventDefault();
   event.stopImmediatePropagation();
-  const data = new FormData(event.currentTarget);
+  const data = new FormData(event.target);
   const name = `${String(data.get('name') || '').trim()} ${String(data.get('surname') || '').trim()}`.trim();
   const email = String(data.get('email') || '').trim();
   const password = String(data.get('password') || '');

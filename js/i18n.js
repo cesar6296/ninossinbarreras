@@ -58,6 +58,7 @@
   ];
 
   const extraTranslations = [
+    ['Volver arriba', 'Back to top'],
     ['UN LUGAR PARA ACOMPAÑARNOS', 'A PLACE TO SUPPORT EACH OTHER'], ['En cada paso,', 'Every step of the way,'], ['no están solos.', 'you are not alone.'],
     ['Encuentra información confiable, recursos útiles y una comunidad que entiende tu camino.', 'Find reliable information, useful resources and a community that understands your journey.'],
     ['BIENVENIDO/A A LA COMUNIDAD', 'WELCOME TO THE COMMUNITY'], ['Qué gusto tenerte aquí', "We're glad you're here"], ['Inicia sesión para continuar con tu comunidad.', 'Sign in to continue with your community.'],

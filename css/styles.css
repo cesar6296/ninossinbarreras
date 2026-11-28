@@ -346,6 +346,12 @@ html.modal-open,body.modal-open{overflow:hidden;height:100%;overscroll-behavior:
 .auth-modal,.security-modal,.onboarding-modal{touch-action:auto}
 @media(max-width:1024px){.public-header.menu-open>.header-right .header-actions .btn-quiet{display:inline-flex}}
 
+/* Mayor contraste para la navegación y las acciones del encabezado. */
+.public-nav,.public-nav a,.nav-submenu a,.nav-search-link{color:#111827}
+.public-nav a:hover,.nav-submenu a:hover,.nav-search-link:hover{color:#000}
+.header-actions .btn-quiet{color:#111827}
+.locale-switcher select{color:#111827}
+
 /* Iconos decorativos sin caracteres dependientes del sistema. */
 .floating-icon:empty::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-radius:50%;display:block;box-shadow:7px 0 0 -4px currentColor}
 .category-symbol:empty::before{content:"";display:block;width:26px;height:26px;border:2px solid currentColor;border-radius:9px;transform:rotate(45deg)}

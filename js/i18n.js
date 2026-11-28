@@ -1,6 +1,29 @@
 (function () {
-  const english = window.location.pathname === '/en' || window.location.pathname.startsWith('/en/');
-  const locale = english ? 'en' : 'es';
+  const pathname = window.location.pathname;
+  const routeLocale = pathname === '/en' || pathname.startsWith('/en/')
+    ? 'en'
+    : pathname === '/es' || pathname.startsWith('/es/')
+      ? 'es'
+      : null;
+  const savedLocale = (() => {
+    try {
+      const value = window.localStorage.getItem('nsb-language');
+      return value === 'en' || value === 'es' ? value : null;
+    } catch {
+      return null;
+    }
+  })();
+  const browserLanguages = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || ''];
+  const browserLocale = browserLanguages.some((value) => /^en(?:-|$)/i.test(value)) ? 'en' : 'es';
+  const locale = routeLocale || savedLocale || browserLocale;
+
+  // A bare root follows the device preference so a first visit starts in the
+  // right language while explicit /es and /en routes always remain stable.
+  if (!routeLocale && pathname === '/') {
+    window.history.replaceState({}, '', `/${locale}${window.location.search}${window.location.hash}`);
+  }
   const dictionary = {
     es: {
       'nav.home': 'Inicio', 'nav.explore': 'Explorar', 'nav.resources': 'Recursos', 'nav.project': 'El proyecto', 'nav.community': 'Comunidad', 'nav.contact': 'Contacto', 'nav.search': 'Buscar',
@@ -123,7 +146,11 @@
 
   const contactExtraTranslations = [['Contacto', 'Contact']];
 
-  const translations = [...contentTranslations, ...extraTranslations, ...additionalTranslations, ...uiTranslations, ...authUiTranslations, ...pageShellTranslations, ...contactTranslations, ...contactExtraTranslations].sort((a, b) => b[0].length - a[0].length);
+  const partnerTranslations = [
+    ['ALIANZAS POTENCIALES', 'POTENTIAL PARTNERSHIPS'], ['Un ecosistema local para acompañar.', 'A local ecosystem for support.'], ['Instituciones y redes que podrían colaborar con el proyecto.', 'Institutions and networks that could collaborate with the project.'], ['Sinaloa · Comunidad', 'Sinaloa · Community'], ['Instituciones y redes que podrían colaborar', 'Institutions and networks that could collaborate'], ['Gobierno del Estado de Sinaloa', 'Government of the State of Sinaloa'], ['DIF Sinaloa', 'Sinaloa DIF'], ['FIC · UAS', 'FIC · UAS'], ['Centros de apoyo', 'Support centers'], ['Especialistas locales', 'Local specialists'], ['Redes de familias', 'Family networks'], ['Referencias de colaboración potencial; no representan alianzas confirmadas.', 'Potential collaboration references; they do not represent confirmed partnerships.']
+  ];
+
+  const translations = [...contentTranslations, ...extraTranslations, ...additionalTranslations, ...uiTranslations, ...authUiTranslations, ...pageShellTranslations, ...contactTranslations, ...contactExtraTranslations, ...partnerTranslations].sort((a, b) => b[0].length - a[0].length);
 
   function cleanPath(path = '/') {
     const raw = String(path).split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
@@ -204,6 +231,7 @@
   document.addEventListener('change', (event) => {
     if (event.target.id !== 'locale-switcher') return;
     const targetLocale = event.target.value === 'en' ? 'en' : 'es';
+    try { window.localStorage.setItem('nsb-language', targetLocale); } catch {}
     window.location.href = localizedPath(`${window.location.pathname}${window.location.search}`, targetLocale);
   });
 

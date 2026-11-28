@@ -292,6 +292,31 @@ function notFoundPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Página no encontrada' }], eyebrow: '404', title: 'Este puente todavía no está construido', description: 'La página que buscas no existe o se movió de lugar.' })}<section class="page-section page-container not-found"><a class="btn btn-primary" href="/">Volver al inicio <span>→</span></a></section>`, 'Página no encontrada');
 }
 
+const potentialPartners = [
+  ['GOB', 'Gobierno del Estado de Sinaloa', 'orange'],
+  ['DIF', 'DIF Sinaloa', 'teal'],
+  ['FIC', 'FIC · UAS', 'violet'],
+  ['RED', 'Centros de apoyo', 'blue'],
+  ['ESP', 'Especialistas locales', 'pink'],
+  ['COM', 'Redes de familias', 'gold']
+];
+
+function supportMarqueeMarkup() {
+  const cards = potentialPartners.map(([mark, name, accent]) => `<article class="partner-chip partner-chip-${accent}" role="listitem"><span class="partner-chip-mark" aria-hidden="true">${mark}</span><span class="partner-chip-name">${name}</span><span class="partner-chip-arrow" aria-hidden="true">↗</span></article>`).join('');
+  return `<section class="partner-marquee" id="partner-marquee" aria-labelledby="partner-marquee-title"><div class="page-container"><div class="partner-marquee-heading"><div><span class="portal-eyebrow">ALIANZAS POTENCIALES</span><h2 id="partner-marquee-title">Un ecosistema local para acompañar.</h2><p>Instituciones y redes que podrían colaborar con el proyecto.</p></div><span class="partner-marquee-badge">Sinaloa · Comunidad</span></div><div class="partner-marquee-viewport" role="region" aria-label="Instituciones y redes que podrían colaborar"><div class="partner-marquee-track"><div class="partner-marquee-group" role="list">${cards}</div><div class="partner-marquee-group" role="list" aria-hidden="true">${cards}</div></div></div><p class="partner-marquee-note">Referencias de colaboración potencial; no representan alianzas confirmadas.</p></div></section>`;
+}
+
+function ensureSupportMarquee() {
+  const home = document.querySelector('#main-content #inicio');
+  if (!home || document.querySelector('#partner-marquee')) return;
+  home.insertAdjacentHTML('afterend', supportMarqueeMarkup());
+  window.NSB_I18N?.applyShell();
+}
+
+const supportMarqueeObserver = new MutationObserver(ensureSupportMarquee);
+supportMarqueeObserver.observe(pageMain, { childList: true });
+ensureSupportMarquee();
+
 function routePath() {
   const path = window.NSB_I18N?.cleanPath(decodeURIComponent(window.location.pathname)) || decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
   return path || '/';
@@ -301,6 +326,7 @@ function renderRoute() {
   const path = routePath();
   if (path === '/' || path === '/index.html') {
     if (typeof window.landing === 'function') window.landing();
+    ensureSupportMarquee();
     document.title = 'Niños Sin Barreras | Construyendo puentes, no muros';
     publicHeader.hidden = false;
     publicFooter.hidden = false;

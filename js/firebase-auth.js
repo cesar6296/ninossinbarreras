@@ -53,6 +53,7 @@ const onboardingBackdrop = document.querySelector('#onboarding-backdrop');
 const onboardingTopics = document.querySelector('#onboarding-topics');
 let pendingVerification = false;
 let redirectToProfile = false;
+let lastFinalizedUid = null;
 let recaptchaVerifier = null;
 let mfaState = null;
 
@@ -247,6 +248,28 @@ function profileFromUser(user) {
   };
 }
 
+function hasCompletedPersonalization(profile) {
+  return Boolean(profile?.onboardingComplete && (profile.preferences?.length || profile.needs?.length));
+}
+
+async function finalizeAuthenticatedSession(user, message = '') {
+  if (!user) return;
+  pendingVerification = false;
+  redirectToProfile = false;
+  lastFinalizedUid = user.uid;
+  if (modal) modal.hidden = true;
+  window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
+  const profile = await loadCloudProfile(user);
+  window.__setNsbUser(profile);
+  if (!hasCompletedPersonalization(profile)) {
+    // The account is authenticated, but the private area stays blocked until
+    // the family answers the minimum personalization questions.
+    if (modal) modal.hidden = true;
+    openOnboarding(user);
+  }
+  if (message) notify(message);
+}
+
 function renderSecurityCard() {
   const profilePanel = document.querySelector('#page-profile .dash-section');
   const user = auth.currentUser;
@@ -397,7 +420,7 @@ function compactOptionsMarkup(options, selected = [], prefix = 'option') {
 function openOnboarding(user) {
   if (!onboardingBackdrop || !onboardingTopics || !user) return;
   const profile = profileFromUser(user);
-  onboardingBackdrop.classList.toggle('is-required', !profile.onboardingComplete);
+  onboardingBackdrop.classList.toggle('is-required', !hasCompletedPersonalization(profile));
   onboardingTopics.innerHTML = topicOptionsMarkup(profile.preferences, 'onboarding-topic');
   const needsContainer = document.querySelector('#onboarding-needs');
   const conditionsContainer = document.querySelector('#onboarding-conditions');
@@ -441,10 +464,10 @@ async function skipOnboarding() {
   const user = auth.currentUser;
   if (!user) return closeOnboarding();
   const profile = profileFromUser(user);
-  profile.onboardingComplete = true;
-  await saveProfileForUser(user, profile);
+  if (!hasCompletedPersonalization(profile)) {
+    return notify('Selecciona al menos un tema o una necesidad para continuar.');
+  }
   closeOnboarding();
-  notify('Puedes personalizar tus temas cuando quieras desde Mi perfil.');
 }
 
 function renderProfileTopics() {
@@ -642,12 +665,7 @@ async function handleLogin(event) {
     pendingVerification = true;
     const credential = await signInWithEmailAndPassword(auth, email, password);
     if (!credential.user.emailVerified) notify('Revisa tu correo para completar la verificación de tu cuenta.');
-    pendingVerification = false;
-    redirectToProfile = true;
-    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
-    const profile = await loadCloudProfile(credential.user);
-    window.__setNsbUser(profile);
-    notify('Sesión iniciada correctamente.');
+    await finalizeAuthenticatedSession(credential.user, 'Sesión iniciada correctamente.');
   } catch (error) {
     pendingVerification = false;
     if (error.code === 'auth/multi-factor-auth-required') {
@@ -672,12 +690,7 @@ async function handleRegister(event) {
     await updateProfile(credential.user, { displayName: name });
     await sendEmailVerification(credential.user);
     await saveProfileForUser(credential.user, { role, onboardingComplete: false });
-    pendingVerification = false;
-    redirectToProfile = true;
-    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
-    const profile = await loadCloudProfile(credential.user);
-    window.__setNsbUser(profile);
-    notify('Cuenta creada. Te enviamos un correo para verificarla y proteger mejor tu cuenta.');
+    await finalizeAuthenticatedSession(credential.user, 'Cuenta creada. Te enviamos un correo para verificarla y proteger mejor tu cuenta.');
   } catch (error) {
     pendingVerification = false;
     if (auth.currentUser) await signOut(auth);
@@ -687,11 +700,12 @@ async function handleRegister(event) {
 
 async function handleGoogleLogin() {
   try {
-    pendingVerification = false;
+    pendingVerification = true;
     redirectToProfile = true;
-    await signInWithPopup(auth, googleProvider);
-    notify('Sesión iniciada con Google.');
+    const result = await signInWithPopup(auth, googleProvider);
+    await finalizeAuthenticatedSession(result.user, 'Sesión iniciada con Google.');
   } catch (error) {
+    pendingVerification = false;
     if (error.code === 'auth/multi-factor-auth-required') {
       redirectToProfile = true;
       return sendSignInChallenge(error);
@@ -782,21 +796,17 @@ window.addEventListener('nsb:dashboard', () => {
   renderProfileTopics();
   renderPersonalizedPanel();
   const profile = auth.currentUser ? profileFromUser(auth.currentUser) : null;
-  if (auth.currentUser && (!profile.onboardingComplete || (!profile.preferences.length && !profile.needs.length))) openOnboarding(auth.currentUser);
+  if (auth.currentUser && !hasCompletedPersonalization(profile)) openOnboarding(auth.currentUser);
 });
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    lastFinalizedUid = null;
     closeOnboarding();
     if (!pendingVerification) window.__setNsbUser(null);
     return;
   }
-  if (pendingVerification) return;
+  if (pendingVerification || (lastFinalizedUid === user.uid && window.__nsbCurrentUser)) return;
   if (!user.emailVerified && !isGoogleUser(user)) notify('Revisa tu correo para completar la verificación de tu cuenta.');
-  if (redirectToProfile) {
-    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
-    redirectToProfile = false;
-  }
-  const profile = await loadCloudProfile(user);
-  window.__setNsbUser(profile);
+  await finalizeAuthenticatedSession(user);
 });

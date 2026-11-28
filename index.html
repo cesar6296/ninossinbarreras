@@ -82,15 +82,50 @@
 
     <footer class="public-footer" id="public-footer">
       <div class="footer-main">
-        <a class="brand brand-light" href="/">
-          <img class="brand-bridge" src="/assets/puente.png" alt="">
-          <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
-        </a>
-        <p>Un espacio para acompañar a las familias, compartir conocimiento y acercar oportunidades.</p>
-        <div class="footer-links"><a href="/proyecto" data-i18n="footer.project">El proyecto</a><a href="/participa" data-i18n="footer.partners">Alianzas</a><a href="/privacidad" data-i18n="footer.privacy">Privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos</a><a href="/accesibilidad" data-i18n="footer.accessibility">Accesibilidad</a><button data-action="open-login" data-i18n="footer.login">Acceso a la comunidad</button></div>
+        <div class="footer-brand-column">
+          <a class="brand brand-light" href="/" aria-label="Niños Sin Barreras, inicio">
+            <img class="brand-bridge" src="/assets/puente.png" alt="">
+            <span class="brand-name">Niños <b><em>Sin</em> Barreras</b><small>CONSTRUYENDO PUENTES, NO MUROS</small></span>
+          </a>
+          <p data-i18n="footer.description">Un espacio para acompañar a las familias, compartir conocimiento y acercar oportunidades.</p>
+          <a class="footer-contact-link" href="/contacto"><span data-i18n="footer.contact">Contáctanos</span><svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <nav class="footer-column" aria-label="Información">
+          <h3 data-i18n="footer.about">Sobre el proyecto</h3>
+          <a href="/secciones" data-i18n="footer.sections">Secciones</a>
+          <a href="/recursos" data-i18n="footer.resources">Recursos</a>
+          <a href="/actualidad" data-i18n="footer.news">Actualidad</a>
+          <a href="/contacto" data-i18n="footer.contact">Contacto</a>
+        </nav>
+        <nav class="footer-column" aria-label="Participación">
+          <h3 data-i18n="footer.community">Comunidad</h3>
+          <a href="/participa" data-i18n="footer.participate">Participa</a>
+          <a href="/mi-perfil" data-i18n="footer.profile">Mi perfil</a>
+          <button type="button" data-action="open-login" data-i18n="footer.login">Acceso a la comunidad</button>
+          <a href="/buscar" data-i18n="footer.search">Buscar en el sitio</a>
+        </nav>
+        <section class="footer-newsletter" aria-labelledby="footer-newsletter-title">
+          <span class="footer-kicker" data-i18n="footer.newsletterEyebrow">MANTENTE AL DÍA</span>
+          <h2 id="footer-newsletter-title" data-i18n="footer.newsletterTitle">Recibe novedades de Niños Sin Barreras</h2>
+          <p data-i18n="footer.newsletterDescription">Comparte tu correo para conocer nuevos recursos, actividades y avances del proyecto.</p>
+          <form id="footer-newsletter" class="footer-newsletter-form">
+            <label class="sr-only" for="footer-newsletter-email" data-i18n="footer.emailLabel">Tu correo electrónico</label>
+            <div class="footer-newsletter-row"><input id="footer-newsletter-email" name="email" type="email" placeholder="Tu correo electrónico" autocomplete="email" required><button class="footer-signup" type="submit"><span data-i18n="footer.subscribe">Suscribirme</span><svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          </form>
+          <p class="footer-newsletter-note" data-i18n="footer.newsletterNote">Al continuar se abrirá tu aplicación de correo para preparar la solicitud.</p>
+        </section>
       </div>
-      <div class="footer-bottom"><span>© 2026 Niños Sin Barrera · Proyecto en desarrollo</span><span>La información de la plataforma no sustituye la valoración de profesionales.</span></div>
+      <div class="footer-policy-bar">
+        <span data-i18n="footer.policyLabel">Información legal y protección</span>
+        <div class="footer-policy-links"><a href="/privacidad" data-i18n="footer.privacy">Aviso de privacidad</a><a href="/terminos" data-i18n="footer.terms">Términos de uso</a><a href="/accesibilidad" data-i18n="footer.accessibility">Accesibilidad</a><button type="button" data-action="cookie-settings" data-i18n="footer.cookies">Preferencias de cookies</button></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Niños Sin Barreras · <span data-i18n="footer.rights">Proyecto en desarrollo</span></span><span data-i18n="footer.disclaimer">La información de la plataforma no sustituye la valoración de profesionales.</span></div>
     </footer>
+
+    <aside class="cookie-banner" id="cookie-banner" hidden role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-description">
+      <div class="cookie-copy"><span class="footer-kicker" data-i18n="cookies.eyebrow">PRIVACIDAD Y COOKIES</span><h2 id="cookie-title" data-i18n="cookies.title">Tu privacidad importa</h2><p id="cookie-description" data-i18n="cookies.description">Usamos almacenamiento local para recordar tu idioma, mantener tu sesión y guardar tus preferencias de cookies. No usamos cookies publicitarias.</p></div>
+      <div class="cookie-actions"><button class="btn btn-outline" type="button" data-action="cookie-settings" data-i18n="cookies.settings">Ver opciones</button><button class="btn btn-primary" type="button" data-action="cookie-accept" data-i18n="cookies.accept">Aceptar</button></div>
+    </aside>
 
   </div>
 

@@ -1,6 +1,19 @@
 const pageMain = document.querySelector('#main-content');
 const publicHeader = document.querySelector('#public-header');
 const publicFooter = document.querySelector('#public-footer');
+const cookieBanner = document.querySelector('#cookie-banner');
+const cookieConsentKey = 'nsb-cookie-consent-v1';
+
+function readCookieConsent() {
+  try { return window.localStorage.getItem(cookieConsentKey); } catch { return null; }
+}
+
+function saveCookieConsent(value) {
+  try { window.localStorage.setItem(cookieConsentKey, value); } catch {}
+  if (cookieBanner) cookieBanner.hidden = true;
+}
+
+if (cookieBanner && !readCookieConsent()) cookieBanner.hidden = false;
 
 const escPage = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const iconArrow = '<svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -506,6 +519,14 @@ function navigate(path) {
 }
 
 document.addEventListener('submit', (event) => {
+  if (event.target.id === 'footer-newsletter') {
+    event.preventDefault();
+    const email = String(new FormData(event.target).get('email') || '').trim();
+    const subject = 'Solicitud de novedades de Niños Sin Barreras';
+    const body = `Hola, quiero recibir novedades de Niños Sin Barreras.\n\nCorreo para suscripción: ${email}`;
+    window.location.href = `mailto:cu.lopez22@info.uas.edu.mx?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return;
+  }
   if (event.target.id === 'contact-form') {
     event.preventDefault();
     const data = new FormData(event.target);
@@ -538,6 +559,21 @@ document.addEventListener('submit', (event) => {
   resourcesPage();
   window.requestAnimationFrame(() => document.querySelector('#recommendation-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }, true);
+
+document.addEventListener('click', (event) => {
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  if (action === 'cookie-accept') {
+    event.preventDefault();
+    saveCookieConsent('accepted');
+  }
+  if (action === 'cookie-settings') {
+    event.preventDefault();
+    if (cookieBanner) {
+      cookieBanner.hidden = false;
+      cookieBanner.querySelector('[data-action="cookie-accept"]')?.focus();
+    }
+  }
+});
 
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');

@@ -413,7 +413,7 @@ function partnerCard(item, duplicate = false) {
     : `<span class="partner-logo-wordmark" aria-hidden="true">${escPage(item.logoText)}</span>`;
   const duplicateAttrs = duplicate ? ' aria-hidden="true" tabindex="-1"' : '';
   const externalAttrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-  return `<a class="partner-chip partner-chip-${item.accent}" role="listitem" href="${escPage(item.href)}"${externalAttrs}${duplicateAttrs}><span class="partner-chip-mark" aria-hidden="true">${logo}</span><span class="partner-chip-name">${escPage(item.name)}</span><span class="partner-chip-arrow" aria-hidden="true">${iconArrow}</span></a>`;
+  return `<a class="partner-chip partner-chip-${item.accent}" role="listitem" href="${escPage(item.href)}"${externalAttrs}${duplicateAttrs}><span class="partner-chip-mark" aria-hidden="true">${logo}</span><span class="sr-only partner-chip-name">${escPage(item.name)}</span></a>`;
 }
 
 function supportMarqueeMarkup() {

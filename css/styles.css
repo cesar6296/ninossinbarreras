@@ -17,7 +17,7 @@ body{color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif}
 .public-nav a:hover{color:#ed8500}
 .header-actions{gap:8px}
 .btn-primary{background:#222831;color:#fff;box-shadow:0 8px 18px #22283116}
-.btn-primary:hover{background:#ef8a00}
+.btn-primary:hover{background:#11161d}
 .btn-quiet{background:#f4f5f6;color:#333c48}
 .btn-outline{border-color:#dfe3e7;color:#343c46}
 .mobile-menu-btn{font-size:22px}
@@ -25,7 +25,7 @@ body{color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif}
 .portal-hero-copy{padding:8px 0 16px}
 .portal-kicker{display:inline-flex;align-items:center;gap:9px;color:#626b76;font-size:9px;font-weight:800;letter-spacing:1.6px}
 .portal-kicker span{width:8px;height:8px;border-radius:50%;background:#ee8a00;box-shadow:0 0 0 5px #fff1df}
-.portal-overline{font-size:10px;letter-spacing:2.2px;font-weight:800;color:#e98700;margin:28px 0 0}
+.portal-overline{font-size:10px;letter-spacing:2.2px;font-weight:800;color:#c96800;margin:28px 0 0}
 .portal-hero h1{font:800 clamp(43px,5.2vw,68px)/1.04 Manrope,sans-serif;letter-spacing:-3.4px;color:#20242b;margin:13px 0 18px}
 .portal-hero h1 em{font-style:normal;color:#f18a00}
 .portal-lead{font-size:16px;line-height:1.8;color:#66707b;max-width:570px;margin:0 0 27px}
@@ -56,7 +56,7 @@ body{color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif}
 .topicbar-inner a b{color:#ef8a00;margin-left:4px}
 .portal-section{max-width:1360px;margin:0 auto;padding:82px 34px}
 .portal-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:30px}
-.portal-eyebrow{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#e88800}
+.portal-eyebrow{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#c96800}
 .portal-section-head h2,.support-intro h2,.about-copy h2,.participate-heading h2{font:800 clamp(28px,3.2vw,42px)/1.15 Manrope,sans-serif;letter-spacing:-1.7px;color:#242a31;margin:10px 0 8px}
 .portal-section-head p,.support-intro>p,.about-copy p,.participate-heading p{font-size:13px;line-height:1.75;color:#747d87;max-width:650px;margin:0}
 .section-index{font-size:9px;letter-spacing:1.4px;color:#a0a6ad;font-weight:800;padding-bottom:8px;white-space:nowrap}

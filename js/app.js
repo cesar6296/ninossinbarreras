@@ -63,6 +63,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[d
 
 
 document.querySelectorAll('.public-nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('#public-header').classList.remove('menu-open')));
+$$('.nav-dropdown').forEach(dropdown=>{
+  const trigger=dropdown.children[0];
+  const setOpen=(open)=>{dropdown.classList.toggle('is-open',open);trigger?.setAttribute('aria-expanded',String(open))};
+  trigger?.setAttribute('aria-haspopup','true');
+  trigger?.setAttribute('aria-expanded','false');
+  dropdown.addEventListener('pointerenter',()=>{if(window.matchMedia('(hover: hover) and (pointer: fine)').matches)setOpen(true)});
+  dropdown.addEventListener('pointerleave',()=>{if(window.matchMedia('(hover: hover) and (pointer: fine)').matches)setOpen(false)});
+  dropdown.addEventListener('focusin',()=>setOpen(true));
+  dropdown.addEventListener('focusout',event=>{if(!dropdown.contains(event.relatedTarget))setOpen(false)});
+  dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){setOpen(false);trigger?.focus()}});
+});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const routes={'resource-info':'/recursos','directory-info':'/participa','map-info':'/participa','article-info':'/recursos'};const route=routes[b.dataset.action];if(!route)return;e.preventDefault();e.stopImmediatePropagation();window.history.pushState({},'',window.NSB_I18N?.path(route)||route);window.dispatchEvent(new PopStateEvent('popstate'));},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-page],[data-action]');if(!b)return;if(b.dataset.page){const page=b.dataset.page;if(page==='profile')window.history.pushState({},'', window.NSB_I18N?.path('/mi-perfil')||'/mi-perfil');else if((window.NSB_I18N?.cleanPath(window.location.pathname)||window.location.pathname)==='/mi-perfil')window.history.pushState({},'', window.NSB_I18N?.path('/')||'/');}if(b.dataset.action==='logout'){window.__nsbCurrentUser=null;window.history.replaceState({},'', window.NSB_I18N?.path('/')||'/');}},true);

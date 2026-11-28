@@ -53,8 +53,6 @@
     ['Primera infancia · 0 a 5 años', 'Early childhood · 0 to 5 years'], ['Niñez · 6 a 11 años', 'Childhood · 6 to 11 years'], ['Adolescencia · 12 a 17 años', 'Adolescence · 12 to 17 years'],
     ['Si eliges un tema de seguridad o posible maltrato, te mostraremos orientación para buscar apoyo profesional. Esta plataforma no sustituye una evaluación psicológica.', 'If you choose a safety or possible abuse topic, we will show guidance for seeking professional support. This platform does not replace a psychological assessment.'],
     ['Continuar a mi perfil', 'Continue to my profile'],
-    ['ACTIVA TU ESPACIO PERSONALIZADO', 'ACTIVATE YOUR PERSONALIZED SPACE'], ['ACCESO SEGURO', 'SECURE ACCESS'], ['Activa tu espacio personalizado', 'Activate your personalized space'],
-    ['Inicia sesión o crea tu cuenta para guardar tus temas y recibir recomendaciones para tu familia.', 'Sign in or create an account to save your topics and receive recommendations for your family.'],
     ['Panel de comunidad', 'Community dashboard'], ['Resumen', 'Overview'], ['Materiales', 'Materials'], ['Especialistas', 'Specialists'], ['Centros de apoyo', 'Support centers'], ['Comunidad', 'Community'],
     ['BIENVENIDO/A DE NUEVO', 'WELCOME BACK'], ['Hola, ', 'Hello, '], ['Este es tu espacio para encontrar información y avanzar acompañado.', 'This is your space to find information and move forward with support.'],
     ['Áreas de apoyo', 'Support areas'], ['Secciones para explorar', 'Sections to explore'], ['Posibilidades de aprender', 'Ways to learn'], ['¿Qué te gustaría hacer hoy?', 'What would you like to do today?'],
@@ -166,6 +164,15 @@
     root.childNodes.forEach((child) => { if (child.nodeType === Node.ELEMENT_NODE) walk(child); });
   }
 
+  function localizeLinks(root = document) {
+    if (!root?.querySelectorAll) return;
+    root.querySelectorAll('a[href]').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/assets/')) return;
+      link.setAttribute('href', localizedPath(href));
+    });
+  }
+
   function applyShell() {
     document.documentElement.lang = locale === 'en' ? 'en' : 'es-MX';
     const description = document.querySelector('meta[name="description"]');
@@ -176,6 +183,7 @@
       const value = dictionary[locale][element.dataset.i18n];
       if (value) element.textContent = value;
     });
+    localizeLinks(document);
     if (locale === 'en') {
       translateTree(document.body);
       document.title = translateValue(document.title);
@@ -206,6 +214,7 @@
       if (translating) return;
       translating = true;
       translateTree(document.body);
+      localizeLinks(document);
       translating = false;
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });

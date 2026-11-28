@@ -398,17 +398,28 @@ function notFoundPage() {
 }
 
 const potentialPartners = [
-  ['GOB', 'Gobierno del Estado de Sinaloa', 'orange'],
-  ['DIF', 'DIF Sinaloa', 'teal'],
-  ['FIC', 'FIC · UAS', 'violet'],
-  ['RED', 'Centros de apoyo', 'blue'],
-  ['ESP', 'Especialistas locales', 'pink'],
-  ['COM', 'Redes de familias', 'gold']
+  { mark: 'SINALOA', name: 'Gobierno del Estado de Sinaloa', href: 'https://sinaloa.gob.mx/', accent: 'orange', logoText: 'SINALOA' },
+  { mark: 'DIF', name: 'DIF Sinaloa', href: 'https://dif.sinaloa.gob.mx/', accent: 'teal', logoText: 'DIF' },
+  { mark: 'UAS', name: 'Universidad Autónoma de Sinaloa', href: 'https://www.uas.edu.mx/', accent: 'violet', logoSrc: 'https://fic.uas.edu.mx/wp-content/themes/template-vision-uas-2029-rounded-version-multipurpose/visual/logo_uas.webp', logoAlt: 'Logotipo oficial de la Universidad Autónoma de Sinaloa' },
+  { mark: 'FIC', name: 'Facultad de Informática Culiacán', href: 'https://fic.uas.edu.mx/', accent: 'blue', logoSrc: 'https://fic.uas.edu.mx/wp-content/uploads/2025/08/logo_fic.png', logoAlt: 'Logotipo oficial de la Facultad de Informática Culiacán' },
+  { mark: 'SD', name: 'Sinaloense Digital', href: 'https://sinaloensedigital.sinaloa.gob.mx/es', accent: 'pink', logoText: 'SINALOA DIGITAL' },
+  { mark: 'RED', name: 'Redes de familias', href: '/participa', accent: 'gold', logoText: 'RED' }
 ];
 
+function partnerCard(item, duplicate = false) {
+  const external = item.href.startsWith('http');
+  const logo = item.logoSrc
+    ? `<img class="partner-logo-image" src="${escPage(item.logoSrc)}" alt="${escPage(item.logoAlt)}" loading="lazy" decoding="async">`
+    : `<span class="partner-logo-wordmark" aria-hidden="true">${escPage(item.logoText)}</span>`;
+  const duplicateAttrs = duplicate ? ' aria-hidden="true" tabindex="-1"' : '';
+  const externalAttrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<a class="partner-chip partner-chip-${item.accent}" role="listitem" href="${escPage(item.href)}"${externalAttrs}${duplicateAttrs}><span class="partner-chip-mark" aria-hidden="true">${logo}</span><span class="partner-chip-name">${escPage(item.name)}</span><span class="partner-chip-arrow" aria-hidden="true">${iconArrow}</span></a>`;
+}
+
 function supportMarqueeMarkup() {
-  const cards = potentialPartners.map(([mark, name, accent]) => `<article class="partner-chip partner-chip-${accent}" role="listitem"><span class="partner-chip-mark" aria-hidden="true">${mark}</span><span class="partner-chip-name">${name}</span><span class="partner-chip-arrow" aria-hidden="true">↗</span></article>`).join('');
-  return `<section class="partner-marquee" id="partner-marquee" aria-labelledby="partner-marquee-title"><div class="page-container"><div class="partner-marquee-heading"><div><span class="portal-eyebrow">ALIANZAS POTENCIALES</span><h2 id="partner-marquee-title">Un ecosistema local para acompañar.</h2><p>Instituciones y redes que podrían colaborar con el proyecto.</p></div><span class="partner-marquee-badge">Sinaloa · Comunidad</span></div><div class="partner-marquee-viewport" role="region" aria-label="Instituciones y redes que podrían colaborar"><div class="partner-marquee-track"><div class="partner-marquee-group" role="list">${cards}</div><div class="partner-marquee-group" role="list" aria-hidden="true">${cards}</div></div></div><p class="partner-marquee-note">Referencias de colaboración potencial; no representan alianzas confirmadas.</p></div></section>`;
+  const cards = potentialPartners.map((item) => partnerCard(item)).join('');
+  const duplicateCards = potentialPartners.map((item) => partnerCard(item, true)).join('');
+  return `<section class="partner-marquee" id="partner-marquee" aria-labelledby="partner-marquee-title"><div class="page-container"><div class="partner-marquee-heading"><div><span class="portal-eyebrow">INSTITUCIONES DE REFERENCIA</span><h2 id="partner-marquee-title">Un ecosistema local para acompañar.</h2><p>Consulta instituciones y redes relacionadas con el acompañamiento familiar.</p></div><span class="partner-marquee-badge">Sinaloa · Enlaces oficiales</span></div><div class="partner-marquee-viewport" role="region" aria-label="Instituciones y redes de referencia"><div class="partner-marquee-track"><div class="partner-marquee-group" role="list">${cards}</div><div class="partner-marquee-group" role="list" aria-hidden="true">${duplicateCards}</div></div></div><p class="partner-marquee-note">Estos enlaces llevan a sitios oficiales o de participación; no representan alianzas confirmadas.</p></div></section>`;
 }
 
 function ensureSupportMarquee() {

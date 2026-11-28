@@ -36,12 +36,17 @@ const firebaseConfig = window.__FIREBASE_CONFIG__ || {
 
 const firebaseApp = initializeApp(firebaseConfig);
 if (firebaseConfig.appCheckSiteKey) {
-  initializeAppCheck(firebaseApp, {
-    provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey),
-    isTokenAutoRefreshEnabled: true
-  });
+  try {
+    initializeAppCheck(firebaseApp, {
+      provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true
+    });
+  } catch (error) {
+    console.error('[Niños Sin Barreras] Firebase App Check:', error.code || 'initialization-error', error.message || error);
+  }
 }
 const auth = getAuth(firebaseApp);
+auth.languageCode = window.__nsbLocale === 'en' ? 'en' : 'es';
 const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -190,6 +195,7 @@ function showSecurity(content) {
 }
 
 function firebaseMessage(error) {
+  if (error) console.error('[Niños Sin Barreras] Firebase Auth:', error.code || 'unknown-error', error.message || error);
   const messages = {
     'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
     'auth/invalid-login-credentials': 'El correo o la contraseña no son correctos.',
@@ -200,6 +206,15 @@ function firebaseMessage(error) {
     'auth/invalid-email': 'Escribe un correo electrónico válido.',
     'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
     'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio.',
+    'auth/cancelled-popup-request': 'Ya hay una ventana de Google abierta. Ciérrala o termina ese acceso antes de intentarlo de nuevo.',
+    'auth/unauthorized-domain': 'Este dominio no está autorizado en Firebase. Agrega el dominio exacto de Vercel en Authentication > Configuración > Dominios autorizados.',
+    'auth/app-not-authorized': 'Firebase no autorizó este dominio para la aplicación web. Revisa los dominios autorizados.',
+    'auth/invalid-api-key': 'La clave pública de Firebase no corresponde a este proyecto. Revisa las variables FIREBASE_* en Vercel.',
+    'auth/network-request-failed': 'No se pudo contactar a Firebase. Revisa tu conexión, las cookies y las ventanas emergentes del navegador.',
+    'auth/internal-error': 'Firebase devolvió un error interno. Revisa la configuración del proyecto e inténtalo nuevamente.',
+    'auth/web-storage-unsupported': 'El navegador bloquea el almacenamiento necesario para iniciar sesión. Activa las cookies y el almacenamiento para este sitio.',
+    'auth/credential-already-in-use': 'Esa cuenta ya está vinculada a otro usuario.',
+    'auth/account-exists-with-different-credential': 'Ese correo ya utiliza otro método de acceso. Inicia sesión con ese método.',
     'auth/too-many-requests': 'Hay demasiados intentos. Espera un momento y vuelve a intentarlo.',
     'auth/operation-not-allowed': 'Esta función aún no está activada en Firebase.',
     'auth/quota-exceeded': 'Se alcanzó el límite temporal de mensajes SMS. Intenta más tarde.',

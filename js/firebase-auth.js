@@ -118,48 +118,56 @@ const conditionTopicMap = {
 const recommendations = {
   emociones: [
     { tag: 'EJERCICIO GUIADO', title: 'Semáforo de emociones', description: 'Una actividad breve para ayudar a nombrar lo que siente y pensar en un siguiente paso.' },
-    { tag: 'PARA CONVERSAR', title: 'Preguntas que abren espacio', description: 'Ideas sencillas para escuchar sin interrumpir ni minimizar las emociones.' }
+    { tag: 'PARA CONVERSAR', title: 'El cuento del puente', description: 'Un relato breve para hablar sobre pedir ayuda, esperar y volver a intentarlo.' }
   ],
   crianza: [
     { tag: 'CRIANZA', title: 'Límites que cuidan', description: 'Pautas para construir acuerdos claros con firmeza, respeto y afecto.' },
-    { tag: 'ACTIVIDAD FAMILIAR', title: 'Acuerdos de nuestra casa', description: 'Una dinámica para definir reglas que todas las personas puedan comprender.' }
+    { tag: 'PRÁCTICA PARA ADULTOS', title: 'Pausa antes de responder', description: 'Una pausa breve para responder con intención en momentos de tensión.' }
   ],
   comunicacion: [
-    { tag: 'COMUNICACIÓN', title: 'Escuchar con atención', description: 'Una práctica para validar lo que siente y responder con calma.' },
-    { tag: 'EJERCICIO GUIADO', title: 'Tiempo especial de conexión', description: 'Una propuesta corta para recuperar momentos de cercanía en familia.' }
+    { tag: 'COMUNICACIÓN', title: 'Escuchar sin resolver', description: 'Un turno de escucha para comprender antes de dar soluciones.' },
+    { tag: 'ACTIVIDAD LÚDICA', title: 'Tarjetas de conversación', description: 'Preguntas simples para abrir conversaciones sobre el día, los logros y las preocupaciones.' }
   ],
   rutinas: [
     { tag: 'RUTINAS', title: 'Mi rutina visual', description: 'Una guía para organizar pasos y anticipar cambios durante el día.' },
-    { tag: 'HÁBITOS', title: 'Pequeños acuerdos, grandes avances', description: 'Ideas para acompañar hábitos sin convertirlos en una lucha diaria.' }
+    { tag: 'HÁBITOS', title: 'Anticipar los cambios', description: 'Una forma de preparar una transición antes de que ocurra.' }
   ],
   neurodiversidad: [
-    { tag: 'INCLUSIÓN', title: 'Apoyos para participar', description: 'Puntos de partida para adaptar el entorno y reconocer distintas formas de aprender.' },
-    { tag: 'FAMILIAS', title: 'Preguntas para una consulta', description: 'Una lista para preparar conversaciones con profesionales y docentes.' }
+    { tag: 'INCLUSIÓN', title: 'Mapa de apoyos', description: 'Identifiquen personas, espacios y ajustes que facilitan la participación.' },
+    { tag: 'ACTIVIDAD PRÁCTICA', title: 'Adaptar una actividad', description: 'Ideas para hacer una actividad más accesible sin quitarle sentido.' }
   ],
   escuela: [
-    { tag: 'ESCUELA', title: 'Conversar con el equipo educativo', description: 'Cómo preparar una reunión centrada en apoyos, fortalezas y acuerdos.' },
-    { tag: 'INCLUSIÓN', title: 'Un entorno que acompaña', description: 'Ideas generales para promover participación y accesibilidad.' }
+    { tag: 'ESCUELA', title: 'Preparar una reunión escolar', description: 'Una hoja de preparación para conversar sobre fortalezas, necesidades y acuerdos.' },
+    { tag: 'INCLUSIÓN', title: 'Semáforo de tareas', description: 'Clasifiquen las tareas por nivel de apoyo para pedir ayuda a tiempo.' }
   ],
   maltrato: [
-    { tag: 'ORIENTACIÓN Y SEGURIDAD', title: 'Reconocer señales de maltrato psicológico', description: 'Información general para observar cambios, registrar preocupaciones y buscar ayuda profesional.', sensitive: true },
-    { tag: 'RED DE APOYO', title: 'Armar un plan para pedir ayuda', description: 'Pasos para identificar personas de confianza y servicios de apoyo. Si existe peligro inmediato, busca ayuda de emergencia local.', sensitive: true }
+    { tag: 'ORIENTACIÓN Y SEGURIDAD', title: 'Registro de preocupaciones', description: 'Un registro objetivo para conversar con un profesional o servicio de protección.', sensitive: true },
+    { tag: 'RED DE APOYO', title: 'Red de personas seguras', description: 'Pasos para identificar personas adultas confiables a quienes acudir cuando algo preocupa.', sensitive: true }
   ],
   cuidado: [
-    { tag: 'BIENESTAR FAMILIAR', title: 'Pausa para quien cuida', description: 'Un ejercicio breve para reconocer tus propias necesidades sin culpa.' },
-    { tag: 'REDES DE APOYO', title: 'No tienes que hacerlo todo sola', description: 'Ideas para pedir apoyo concreto a familiares, amistades o profesionales.' }
+    { tag: 'BIENESTAR FAMILIAR', title: 'Pausa de tres minutos', description: 'Un momento breve para notar cómo estás y elegir una acción que te ayude.' },
+    { tag: 'REDES DE APOYO', title: 'Pedir ayuda concreta', description: 'Convierte “necesito ayuda” en una petición que otra persona pueda comprender.' }
   ]
 };
 
 const recommendationRoutes = {
   'Semáforo de emociones': '/ejercicios/semaforo-de-emociones',
+  'El cuento del puente': '/ejercicios/cuento-del-puente',
   'Rueda de la calma': '/ejercicios/rueda-de-la-calma',
   'Límites que cuidan': '/ejercicios/limites-que-cuidan',
-  'Escuchar con atención': '/ejercicios/escuchar-sin-resolver',
+  'Pausa antes de responder': '/ejercicios/pausa-antes-de-responder',
+  'Escuchar sin resolver': '/ejercicios/escuchar-sin-resolver',
+  'Tarjetas de conversación': '/ejercicios/tarjetas-de-conversacion',
   'Mi rutina visual': '/ejercicios/mi-rutina-visual',
-  'Apoyos para participar': '/ejercicios/mapa-de-apoyos',
+  'Anticipar los cambios': '/ejercicios/anticipar-los-cambios',
+  'Mapa de apoyos': '/ejercicios/mapa-de-apoyos',
+  'Adaptar una actividad': '/ejercicios/adaptar-una-actividad',
   'Preparar una reunión escolar': '/ejercicios/preparar-una-reunion-escolar',
-  'Reconocer señales de maltrato psicológico': '/recursos/seguridad-emocional',
-  'Pausa para quien cuida': '/ejercicios/pausa-de-tres-minutos'
+  'Semáforo de tareas': '/ejercicios/semaforo-de-tareas',
+  'Registro de preocupaciones': '/ejercicios/registro-de-preocupaciones',
+  'Red de personas seguras': '/ejercicios/red-de-personas-seguras',
+  'Pausa de tres minutos': '/ejercicios/pausa-de-tres-minutos',
+  'Pedir ayuda concreta': '/ejercicios/pedir-ayuda-concreta'
 };
 
 function notify(message) {
@@ -491,6 +499,7 @@ async function completeOnboarding(event) {
   try {
     await saveProfileForUser(user, profile);
     closeOnboarding();
+    window.history.replaceState({}, '', window.NSB_I18N?.path('/mi-perfil') || '/mi-perfil');
     window.__setNsbUser(profileFromUser(user));
     notify(preferences.length ? 'Tu espacio quedó personalizado.' : 'Puedes elegir tus temas más adelante desde Mi perfil.');
   } catch (error) {

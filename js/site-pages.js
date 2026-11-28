@@ -397,13 +397,24 @@ function notFoundPage() {
   publicPage(`${pageHero({ crumbs: [{ label: 'Inicio', href: '/' }, { label: 'Página no encontrada' }], eyebrow: '404', title: 'Este puente todavía no está construido', description: 'La página que buscas no existe o se movió de lugar.' })}<section class="page-section page-container not-found"><a class="btn btn-primary" href="/">Volver al inicio <span>→</span></a></section>`, 'Página no encontrada');
 }
 
+const ficplusPartnersPage = 'https://ficplus.uas.edu.mx/conocenos.php#vinculacion';
 const potentialPartners = [
-  { mark: 'SINALOA', name: 'Gobierno del Estado de Sinaloa', href: 'https://sinaloa.gob.mx/', accent: 'orange', logoText: 'SINALOA' },
-  { mark: 'DIF', name: 'DIF Sinaloa', href: 'https://dif.sinaloa.gob.mx/', accent: 'teal', logoText: 'DIF' },
-  { mark: 'UAS', name: 'Universidad Autónoma de Sinaloa', href: 'https://www.uas.edu.mx/', accent: 'violet', logoSrc: 'https://fic.uas.edu.mx/wp-content/themes/template-vision-uas-2029-rounded-version-multipurpose/visual/logo_uas.webp', logoAlt: 'Logotipo oficial de la Universidad Autónoma de Sinaloa' },
-  { mark: 'FIC', name: 'Facultad de Informática Culiacán', href: 'https://fic.uas.edu.mx/', accent: 'blue', logoSrc: 'https://fic.uas.edu.mx/wp-content/uploads/2025/08/logo_fic.png', logoAlt: 'Logotipo oficial de la Facultad de Informática Culiacán' },
-  { mark: 'SD', name: 'Sinaloense Digital', href: 'https://sinaloensedigital.sinaloa.gob.mx/es', accent: 'pink', logoText: 'SINALOA DIGITAL' },
-  { mark: 'RED', name: 'Redes de familias', href: '/participa', accent: 'gold', logoText: 'RED' }
+  { name: 'Gobierno del Estado de Sinaloa', href: 'https://sinaloa.gob.mx/', accent: 'orange', logoText: 'SINALOA' },
+  { name: 'DIF Sinaloa', href: 'https://dif.sinaloa.gob.mx/', accent: 'teal', logoText: 'DIF' },
+  { name: 'Universidad Autónoma de Sinaloa', href: 'https://www.uas.edu.mx/', accent: 'violet', logoSrc: 'https://fic.uas.edu.mx/wp-content/themes/template-vision-uas-2029-rounded-version-multipurpose/visual/logo_uas.webp', logoAlt: 'Logotipo oficial de la Universidad Autónoma de Sinaloa' },
+  { name: 'Facultad de Informática Culiacán', href: 'https://fic.uas.edu.mx/', accent: 'blue', logoSrc: 'https://fic.uas.edu.mx/wp-content/uploads/2025/08/logo_fic.png', logoAlt: 'Logotipo oficial de la Facultad de Informática Culiacán' },
+  { name: 'Bienestar Universitario UAS', href: ficplusPartnersPage, accent: 'teal', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/bienestar.png', logoAlt: 'Logotipo de Bienestar Universitario UAS' },
+  { name: 'Atención a la Diversidad UAS', href: ficplusPartnersPage, accent: 'violet', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/adiuas.png', logoAlt: 'Logotipo de Atención a la Diversidad UAS' },
+  { name: 'Facultad de Psicología UAS', href: ficplusPartnersPage, accent: 'pink', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/psicologia.png', logoAlt: 'Logotipo de la Facultad de Psicología UAS' },
+  { name: 'Facultad de Medicina UAS', href: ficplusPartnersPage, accent: 'orange', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/medicina.png', logoAlt: 'Logotipo de la Facultad de Medicina UAS' },
+  { name: 'Servicio Social UAS', href: ficplusPartnersPage, accent: 'gold', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/serviciosocial.png', logoAlt: 'Logotipo de Servicio Social UAS' },
+  { name: 'Biblioteca Central UAS', href: ficplusPartnersPage, accent: 'blue', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/biblioteca.png', logoAlt: 'Logotipo de la Biblioteca Central UAS' },
+  { name: 'Sistema de Atención Universitaria UAS', href: ficplusPartnersPage, accent: 'teal', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/sau.png', logoAlt: 'Logotipo del Sistema de Atención Universitaria UAS' },
+  { name: 'Dirección General de Vinculación UAS', href: ficplusPartnersPage, accent: 'violet', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/dgvri.png', logoAlt: 'Logotipo de la Dirección General de Vinculación UAS' },
+  { name: 'PIEFAD UAS', href: ficplusPartnersPage, accent: 'gold', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/piefad.png', logoAlt: 'Logotipo de PIEFAD UAS' },
+  { name: 'Cultura UAS', href: ficplusPartnersPage, accent: 'pink', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/culturauaslogo.png', logoAlt: 'Logotipo de Cultura UAS' },
+  { name: 'Dirección de Actividades Artísticas UAS', href: ficplusPartnersPage, accent: 'orange', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/direccionartistica.png', logoAlt: 'Logotipo de la Dirección de Actividades Artísticas UAS' },
+  { name: 'Radio UAS', href: ficplusPartnersPage, accent: 'blue', logoSrc: 'https://ficplus.uas.edu.mx/img/carreras/radio_uas.png', logoAlt: 'Logotipo de Radio UAS' }
 ];
 
 function partnerCard(item, duplicate = false) {

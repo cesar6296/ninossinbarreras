@@ -223,7 +223,10 @@
     const description = document.querySelector('meta[name="description"]');
     if (description && locale === 'en') description.content = 'Guidance, activities and support networks for families at Niños Sin Barreras.';
     const select = document.querySelector('#locale-switcher');
-    if (select) select.value = locale;
+    if (select) {
+      select.value = locale;
+      select.closest('.locale-switcher')?.setAttribute('data-locale', locale);
+    }
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const value = dictionary[locale][element.dataset.i18n];
       if (value) element.textContent = value;

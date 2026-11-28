@@ -512,6 +512,7 @@ function renderRoute() {
 const legacyRoutes = { '#inicio': '/', '#secciones': '/secciones', '#contenido': '/recursos', '#proyecto': '/proyecto', '#participa': '/participa', '#propuesta': '/secciones' };
 
 function navigate(path) {
+  window.__setMobileMenu?.(false);
   const target = window.NSB_I18N?.path(path) || path;
   if (target === window.location.pathname) return;
   window.history.pushState({}, '', target);

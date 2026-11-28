@@ -340,6 +340,12 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 @media(max-width:900px){.footer-main{grid-template-columns:1fr 1fr;gap:38px}.footer-newsletter{grid-column:1/-1;border-left:0;border-top:1px solid #ffffff2b;padding:30px 0 0}.footer-newsletter h2{max-width:580px}.footer-policy-bar{align-items:flex-start;flex-direction:column}.footer-policy-links{justify-content:flex-start}.footer-bottom{flex-direction:column;gap:7px}}
 @media(max-width:560px){.public-footer{padding:48px 20px 18px}.footer-main{grid-template-columns:1fr;gap:30px;padding-bottom:38px}.footer-column{gap:10px}.footer-column h3{margin-bottom:5px}.footer-newsletter{grid-column:auto;padding-top:28px}.footer-newsletter h2{font-size:27px}.footer-newsletter-row{display:grid;gap:6px;border-bottom:0}.footer-newsletter-row input{border-bottom:1px solid #fff;padding:11px 2px}.footer-signup{justify-content:center;border:1px solid #ffffff55;border-radius:999px;margin-top:8px;padding:12px}.footer-policy-links{gap:11px 15px}.footer-bottom{font-size:8px}.cookie-banner{align-items:stretch;flex-direction:column;gap:17px;right:12px;bottom:12px;left:12px;padding:18px}.cookie-actions{width:100%}.cookie-actions .btn{flex:1}}
 
+/* En iPhone ningún overlay deja desplazar la página que está detrás. */
+html.modal-open,body.modal-open{overflow:hidden;height:100%;overscroll-behavior:none}
+.modal-backdrop{z-index:200;overscroll-behavior:contain;touch-action:auto}
+.auth-modal,.security-modal,.onboarding-modal{touch-action:auto}
+@media(max-width:1024px){.public-header.menu-open>.header-right .header-actions .btn-quiet{display:inline-flex}}
+
 /* Iconos decorativos sin caracteres dependientes del sistema. */
 .floating-icon:empty::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-radius:50%;display:block;box-shadow:7px 0 0 -4px currentColor}
 .category-symbol:empty::before{content:"";display:block;width:26px;height:26px;border:2px solid currentColor;border-radius:9px;transform:rotate(45deg)}

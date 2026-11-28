@@ -177,6 +177,7 @@ function notify(message) {
 }
 
 function openLoginModal() {
+  window.__setMobileMenu?.(false);
   modal.hidden = false;
   const loginTab = document.querySelector('[data-action="auth-tab"][data-tab="login"]');
   if (loginTab) loginTab.click();
